@@ -76,7 +76,12 @@ export function usePopup(onShow: () => void, height?: number): Popup {
     panelProps: {
       popover: 'auto', style,
       onBeforeToggle: (event) => {
-        if (event.newState !== 'open') return
+        if (event.newState !== 'open') {
+          // The toggle event comes a moment later. A key pressed until then would still go to the closed panel.
+          setOpen(false)
+          setShown(false)
+          return
+        }
         setStyle({ ...placeNextTo(button.current!, height), minWidth: button.current!.offsetWidth })
         // Safari does not focus a button that is clicked, and the keys have to arrive here.
         button.current!.focus({ preventScroll: true })
