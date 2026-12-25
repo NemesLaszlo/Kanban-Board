@@ -1,40 +1,64 @@
-Separate project boards can be created, where you can add people to it, assign tasks to them, and leave comments / reply to comments, etc. for each task.
+# Kanban board
 
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+A Kanban board that runs entirely in the browser. There is no server, no account and nothing to install, and your boards
+never leave your computer unless you export them. It is still made for more than one person: export a board as a file, and
+when a colleague sends their copy back, the app merges both instead of overwriting one.
 
-## Getting Started
+**[Open the app](https://nemeslaszlo.github.io/Kanban-Board/)** and choose *Open an example* to look around.
 
-First, run the development server:
+![A board with five columns](docs/screenshots/board.png)
+
+## What it does
+
+- **Boards** with your own columns, limits for work in progress, people, labels, priorities and due dates.
+- **Tasks** with a description, a checklist, comments with answers, and a history of their moves.
+- **Sharing by file.** Two people can change copies of the same board at the same time. Importing merges them, field by
+  field, and shows what will change first.
+- **A flow page** that uses the history of the board to show how long tasks take, how many get finished each week, and
+  which ones are stuck.
+- **Search and filters**, undo and redo, an archive, and an export for spreadsheets.
+- **Works offline** after the first visit, with the mouse, the keyboard or a finger, in light and dark.
+
+| | |
+|---|---|
+| ![A task with checklist and comments](docs/screenshots/task.png) | ![The flow page with charts](docs/screenshots/flow.png) |
+| A task, with everything about it in one place | The flow page: how long work takes, and what is stuck |
+| ![The question before an import](docs/screenshots/merge.png) | ![The board in dark colours](docs/screenshots/board-dark.png) |
+| Importing the copy of a colleague | The same board in dark colours |
+
+## Is it right for you?
+
+It fits one person, or a small team that exchanges files now and then. It does not fit a team that needs to see each
+other's changes at once: that needs a server, which this app leaves out on purpose. There is also no protection inside a
+board: whoever has the file can read and change all of it.
+
+The boards are in the storage of one browser. If that is cleared, they are gone, so use *Back up all boards* from time to
+time. The app reminds you when the last backup is older than two weeks.
+
+## Documentation
+
+| Document | What is in it |
+|---|---|
+| [User guide](docs/user-guide.md) | Every part of the app, with pictures |
+| [Architecture](docs/architecture.md) | How the code is built, and why it is built that way |
+| [Data and merging](docs/data.md) | What is stored, the file format, and the rules of the merge |
+| [Publishing](docs/publishing.md) | GitHub Pages, your own copy, your own server |
+| [Contributing](CONTRIBUTING.md) | Building, testing, pull requests |
+| [Changelog](CHANGELOG.md) | What has changed |
+
+## Run it yourself
+
+You need [Node.js](https://nodejs.org/) 22.12 or newer.
 
 ```bash
+git clone https://github.com/NemesLaszlo/Kanban-Board.git
+cd Kanban-Board
+npm ci
 npm run dev
-# or
-yarn dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+It is written in TypeScript with React, Vite and Tailwind CSS.
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+## License
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
-
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
-
-## Image
-
-![Board Image](images/board.png)
+[MIT](LICENSE)

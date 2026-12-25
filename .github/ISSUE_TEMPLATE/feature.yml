@@ -1,0 +1,15 @@
+name: Feature request
+description: Something the board should be able to do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How could it work?
+      description: There is no server, so everything has to work in the browser and with files.

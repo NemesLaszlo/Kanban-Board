@@ -1,0 +1,9 @@
+const BUTTON = 'inline-flex min-h-9 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium whitespace-nowrap'
+export const BUTTON_STYLES = {
+  primary: `${BUTTON} bg-accent text-on-accent enabled:hover:opacity-90`,
+  plain: `${BUTTON} border border-line bg-surface text-ink hover:border-field`,
+  quiet: `${BUTTON} text-ink hover:bg-ink/8`,
+  danger: `${BUTTON} border border-danger text-danger hover:bg-danger/8`,
+}
+
+export const FIELD = 'w-full rounded-md border border-field bg-surface px-2.5 py-1.5 text-ink'

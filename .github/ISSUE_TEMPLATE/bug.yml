@@ -1,0 +1,17 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, what happened, and what did you expect?
+      description: A screenshot helps. An exported board contains all its tasks and comments, so attach one only if everyone may read it.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser, its version, and the device
+    validations:
+      required: true

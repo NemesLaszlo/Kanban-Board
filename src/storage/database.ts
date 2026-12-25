@@ -1,0 +1,96 @@
+import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
+import { mergeBoards } from '../domain/merge.ts'
+import type { Board, Id } from '../domain/model.ts'
+
+interface Schema extends DBSchema {
+  boards: { key: Id; value: Board }
+}
+
+const NAME = 'kanban-board'
+const VERSION = 1
+
+let connection: Promise<IDBPDatabase<Schema>> | null = null
+
+function open(): Promise<IDBPDatabase<Schema>> {
+  connection ??= openDB<Schema>(NAME, VERSION, {
+    upgrade(db) {
+      db.createObjectStore('boards', { keyPath: 'id' })
+    },
+    // A newer version of the app, in another tab, wants to change the database: let it.
+    blocking(_current, _blocked, event) {
+      ;(event.target as IDBDatabase).close()
+      connection = null
+    },
+    terminated() {
+      connection = null
+    },
+  }).catch((error: unknown) => {
+    connection = null
+    throw error
+  })
+  return connection
+}
+
+export async function loadBoards(): Promise<Board[]> {
+  return (await open()).getAll('boards')
+}
+
+export async function loadBoard(id: Id): Promise<Board | undefined> {
+  return (await open()).get('boards', id)
+}
+
+/** Stores a new board, or merges it into the one with the same id. */
+export async function addBoard(board: Board): Promise<void> {
+  const tx = (await open()).transaction('boards', 'readwrite')
+  const stored = await tx.store.get(board.id)
+  await tx.store.put(stored ? mergeBoards(stored, board) : board)
+  await tx.done
+  announce(board.id)
+}
+
+/**
+ * Saves a change and returns what is stored now. Another tab may have saved in the meantime, so both are merged, in one
+ * transaction. Returns null when the board was deleted: a save must not bring it back.
+ */
+export async function saveBoard(board: Board): Promise<Board | null> {
+  const tx = (await open()).transaction('boards', 'readwrite')
+  const stored = await tx.store.get(board.id)
+  if (!stored) return null
+  const merged = mergeBoards(board, stored)
+  await tx.store.put(merged)
+  await tx.done
+  announce(board.id)
+  return merged
+}
+
+export async function deleteBoard(id: Id): Promise<void> {
+  await (await open()).delete('boards', id)
+  announce(id)
+}
+
+// Other tabs hear about every write, and load the board again.
+
+const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(NAME)
+const listeners = new Set<(id: Id) => void>()
+
+channel?.addEventListener('message', (event: MessageEvent<Id>) => {
+  for (const listener of listeners) listener(event.data)
+})
+
+function announce(id: Id): void {
+  channel?.postMessage(id)
+}
+
+export function onOtherTabChange(listener: (id: Id) => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+/** Asks the browser not to clear the boards when the disk is full. It may say no. */
+export async function keepStorage(): Promise<void> {
+  try {
+    await navigator.storage?.persist?.()
+  } catch {
+    // The boards are stored all the same.
+  }
+}

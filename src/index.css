@@ -1,0 +1,121 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light;
+  --canvas: #f4f4f2;
+  --column: #e9eae7;
+  --surface: #ffffff;
+  --ink: #1d2126;
+  --muted: #565e67;
+  --line: #d3d6d1;
+  --field: #858c93;
+  --accent: #1f5fa8;
+  --on-accent: #ffffff;
+  --danger: #b3261e;
+  --warning: #855200;
+  --chart-done: #257de0;
+  --chart-active: #f47230;
+  --chart-waiting: #00b894;
+  --label-violet: #6a4ce2;
+}
+
+/* The system decides, unless the user has chosen. The same values twice, because a media query cannot be shared. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --canvas: #101214;
+    --column: #16181b;
+    --surface: #1f2226;
+    --ink: #e7e9eb;
+    --muted: #a3abb3;
+    --line: #363b41;
+    --field: #7b848d;
+    --accent: #84b9f3;
+    --on-accent: #10202f;
+    --danger: #ff9c93;
+    --warning: #f2c062;
+    --chart-done: #338ced;
+    --chart-active: #e76624;
+    --chart-waiting: #00a888;
+    --label-violet: #9887ef;
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #101214;
+  --column: #16181b;
+  --surface: #1f2226;
+  --ink: #e7e9eb;
+  --muted: #a3abb3;
+  --line: #363b41;
+  --field: #7b848d;
+  --accent: #84b9f3;
+  --on-accent: #10202f;
+  --danger: #ff9c93;
+  --warning: #f2c062;
+  --chart-done: #338ced;
+  --chart-active: #e76624;
+  --chart-waiting: #00a888;
+  --label-violet: #9887ef;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-column: var(--column);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --font-sans: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 0.9375rem;
+  }
+  button,
+  select,
+  label:has(input[type='checkbox'], input[type='radio'], input[type='file']) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  ::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+}
+
+/* Safari on a phone zooms into fields with smaller text. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 1rem !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
