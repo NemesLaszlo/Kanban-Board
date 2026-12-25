@@ -70,7 +70,13 @@ test('the calendar works with the keyboard and gives the focus back', async ({ p
   await expect(field).toHaveText('Mar 2, 2027')
   await expect(field).toBeFocused()
 
+  // Tab goes around in the calendar.
   await field.press('Enter')
+  await expect(calendar.getByRole('button', { name: 'Tuesday, March 2, 2027' })).toBeFocused()
+  for (const name of ['Today', 'Tomorrow', 'Remove', 'Previous month', 'Next month', 'Tuesday, March 2, 2027']) {
+    await page.keyboard.press('Tab')
+    await expect(calendar.getByRole('button', { name })).toBeFocused()
+  }
   await page.keyboard.press('ArrowUp')
   await page.keyboard.press('Escape')
   await expect(calendar).toHaveCount(0)
@@ -98,6 +104,10 @@ test('a form without a name says so in the page', async ({ page }) => {
   await page.getByRole('button', { name: 'New board' }).click()
   await page.getByRole('button', { name: 'Create board' }).click()
   await expect(page.getByRole('alert')).toHaveText('A name is needed.')
+  const name = page.getByRole('textbox', { name: 'Name' })
+  const color = await name.evaluate((field) => getComputedStyle(field).borderColor)
+  await name.hover()
+  await expect(name).toHaveCSS('border-color', color)
   await expect(page.getByRole('textbox', { name: 'Name' })).toBeFocused()
   await page.keyboard.type('Garden')
   await expect(page.getByRole('alert')).toHaveCount(0)
@@ -109,6 +119,7 @@ test('the limit of a column takes only numbers, and has buttons', async ({ page 
   await createBoard(page, 'Garden')
   await choose(page, 'Actions for column To do', 'Edit column')
   const limit = page.getByRole('spinbutton', { name: 'Limit (optional)' })
+  await expect(limit).toHaveAccessibleDescription(/shows a warning/)
   await limit.pressSequentially('1a2-')
   await expect(limit).toHaveValue('12')
   await page.getByRole('button', { name: 'Raise the limit' }).click()

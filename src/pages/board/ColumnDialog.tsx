@@ -46,10 +46,10 @@ export function ColumnDialog({ column, onClose }: { column: Column | null; onClo
       <form noValidate className="space-y-4" onSubmit={(event) => { event.preventDefault(); save() }}>
         <NameField value={name} onChange={setName} maxLength={100} tries={tries} />
         <ControlField label="Tasks in this column are" hint="The flow page uses this to know when work starts and ends.">
-          {(id) => <Select id={id} className="w-full" value={stage} onChange={setStage} options={STAGES} />}
+          {(id, hintId) => <Select id={id} describedBy={hintId} className="w-full" value={stage} onChange={setStage} options={STAGES} />}
         </ControlField>
         <ControlField label="Limit (optional)" hint="The column shows a warning when it holds more tasks than this.">
-          {(id) => <NumberField id={id} value={limit} onChange={setLimit} max={9999} name="the limit" />}
+          {(id, hintId) => <NumberField id={id} describedBy={hintId} value={limit} onChange={setLimit} max={9999} name="the limit" />}
         </ControlField>
         <DialogActions>
           <Button onClick={onClose}>Cancel</Button>

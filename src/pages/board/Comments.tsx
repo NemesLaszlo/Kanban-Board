@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import type { Comment, Id } from '../../domain/model.ts'
 import { addComment, byName, changeComment, deleteComment, threadsOf } from '../../domain/operations.ts'
 import { readDraft, useDraft } from '../../lib/drafts.ts'
@@ -109,6 +109,7 @@ interface CommentFormProps {
 function CommentForm({ label, action, draftKey, initial = '', autoFocus, onSave, onCancel }: CommentFormProps) {
   const { board, me } = useBoard()
   const [text, setText] = useDraft(draftKey, initial)
+  const selectId = useId()
   const people = Object.values(board.people).sort(byName)
   const save = () => {
     if (!text.trim()) return
@@ -135,9 +136,9 @@ function CommentForm({ label, action, draftKey, initial = '', autoFocus, onSave,
         {onCancel && <Button look="quiet" onClick={cancel}>Cancel</Button>}
         {!initial && people.length > 0 && (
           <div className="flex min-w-0 items-center gap-1.5 text-sm text-muted">
-            <span aria-hidden>as</span>
+            <label htmlFor={`${selectId}-as`}>as</label>
             <Select
-              label="Write as" className="max-w-52 min-w-0" value={me ?? ''} onChange={(person) => setMe(board.id, person)}
+              id={`${selectId}-as`} label="Write as" className="max-w-52 min-w-0" value={me ?? ''} onChange={(person) => setMe(board.id, person)}
               options={[
                 ...(me ? [] : [{ value: '', label: 'nobody' }]),
                 ...people.map((person) => ({ value: person.id, label: person.name, mark: <Avatar person={person} /> })),

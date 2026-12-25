@@ -3,13 +3,13 @@ import { Minus, Plus, Search, X } from 'lucide-react'
 import { FIELD } from './styles.ts'
 
 /** The label and the hint of a control that is not an input, such as a Select. */
-export function ControlField({ label, hint, children }: { label: string; hint?: string; children: (id: string) => ReactNode }) {
+export function ControlField({ label, hint, children }: { label: string; hint?: string; children: (id: string, hintId?: string) => ReactNode }) {
   const id = useId()
   return (
     <div className="min-w-0">
       <label htmlFor={id} className="mb-1 block w-fit text-sm font-medium">{label}</label>
-      {children(id)}
-      {hint && <p className="mt-1 text-sm text-muted">{hint}</p>}
+      {children(id, hint && `${id}-hint`)}
+      {hint && <p id={`${id}-hint`} className="mt-1 text-sm text-muted">{hint}</p>}
     </div>
   )
 }
@@ -40,8 +40,9 @@ export function NameField({ value, onChange, maxLength, tries }: {
 }
 
 /** A whole number from 1 on, or nothing. */
-export function NumberField({ id, value, onChange, max, name }: {
+export function NumberField({ id, describedBy, value, onChange, max, name }: {
   id: string
+  describedBy?: string
   value: number | null
   onChange: (value: number | null) => void
   max: number
@@ -57,7 +58,7 @@ export function NumberField({ id, value, onChange, max, name }: {
     <div className="flex min-h-9 w-36 overflow-hidden rounded-md border border-field bg-surface focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent">
       <button type="button" className={button} aria-label={`Lower ${name}`} disabled={value === null} onClick={() => step(-1)}><Minus size={15} aria-hidden /></button>
       <input
-        id={id} role="spinbutton" inputMode="numeric" autoComplete="off" placeholder="None" value={value ?? ''}
+        id={id} aria-describedby={describedBy} role="spinbutton" inputMode="numeric" autoComplete="off" placeholder="None" value={value ?? ''}
         aria-valuenow={value ?? undefined} aria-valuemin={1} aria-valuemax={max} aria-valuetext={value === null ? 'None' : undefined}
         className="w-full min-w-0 border-x border-line bg-transparent text-center tabular-nums outline-none"
         onChange={(event) => {

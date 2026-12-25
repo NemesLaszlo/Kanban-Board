@@ -88,5 +88,5 @@ open.
 **Few packages.** At runtime there are React, [@hello-pangea/dnd](https://github.com/hello-pangea/dnd) for dragging that
 also works with the keyboard and a screen reader, [idb](https://github.com/jakearchibald/idb) for the database,
 [zod](https://zod.dev/) for checking files, and [Lucide](https://lucide.dev/) for icons. Dialogs and
-popovers use what the browser has for them, because it handles the focus and the Escape key. Lists, the calendar and the
+popovers use what the browser has for them, because it keeps them above the page and closes them with Escape. Lists, the calendar and the
 other controls are drawn by the app (`src/ui/`), so they look the same everywhere, and so are the charts, as SVG.

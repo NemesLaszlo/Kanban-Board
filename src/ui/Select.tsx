@@ -14,6 +14,7 @@ interface Props<V extends string> {
   /** The name for screen readers, unless a ControlField gives it one. */
   label?: string
   id?: string
+  describedBy?: string
   value: V
   options: SelectOption<V>[]
   onChange: (value: V) => void
@@ -23,12 +24,15 @@ interface Props<V extends string> {
 }
 
 /** One choice from a list. The focus stays on the button, and the keys are those of the list of a browser. */
-export function Select<V extends string>({ label, id, value, options, onChange, highlighted = false, className = '' }: Props<V>) {
+export function Select<V extends string>({ label, id, describedBy, value, options, onChange, highlighted = false, className = '' }: Props<V>) {
   const listId = useId()
   const current = Math.max(0, options.findIndex((option) => option.value === value))
   const [active, setActive] = useState(current)
-  const { button, open, shown, panel, show, hide, panelProps } = usePopup(() => setActive(current))
   const typed = useRef({ text: '', at: 0 })
+  const { button, open, shown, panel, show, hide, panelProps } = usePopup(() => {
+    setActive(current)
+    typed.current = { text: '', at: 0 }
+  })
   const optionId = (i: number) => `${listId}-${i}`
 
   useEffect(() => {
@@ -88,7 +92,7 @@ export function Select<V extends string>({ label, id, value, options, onChange, 
   return (
     <>
       <button
-        ref={button} id={id} type="button" role="combobox" popoverTarget={`${listId}-panel`} aria-label={label}
+        ref={button} id={id} type="button" role="combobox" popoverTarget={`${listId}-panel`} aria-label={label} aria-describedby={describedBy}
         aria-haspopup="listbox" aria-expanded={open} aria-controls={listId} aria-activedescendant={open ? optionId(active) : undefined}
         // Or Safari takes the focus away, which closes the list before the click arrives.
         onMouseDown={(event) => event.preventDefault()}

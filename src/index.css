@@ -196,6 +196,19 @@
   textarea {
     font-size: 1rem !important;
   }
+  /* A finger needs more room than the box shows. */
+  [type='checkbox'],
+  [type='radio'] {
+    position: relative;
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+  [type='checkbox']::after,
+  [type='radio']::after {
+    position: absolute;
+    inset: -0.45rem;
+    content: '';
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

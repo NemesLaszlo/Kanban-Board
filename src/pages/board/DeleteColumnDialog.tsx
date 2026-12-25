@@ -26,9 +26,9 @@ export function DeleteColumnDialog({ column, onClose }: { column: Column; onClos
     >
       {tasks === 0 ? <p>The column is empty.</p> : (
         <ControlField label={`Move its ${count(tasks, 'task')} to`} hint="Archived tasks count too, and stay archived.">
-          {(id) => (
+          {(id, hintId) => (
             <Select
-              id={id} className="w-full" value={target.id} onChange={setChosen}
+              id={id} describedBy={hintId} className="w-full" value={target.id} onChange={setChosen}
               options={others.map((other) => ({ value: other.id, label: other.name }))}
             />
           )}

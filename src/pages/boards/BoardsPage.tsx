@@ -165,8 +165,8 @@ export function BoardsPage() {
         <a className="underline hover:text-ink" href="https://github.com/NemesLaszlo/Kanban-Board/blob/main/docs/user-guide.md">User guide</a>
         <a className="underline hover:text-ink" href="https://github.com/NemesLaszlo/Kanban-Board">Source code</a>
         <div className="ml-auto flex items-center gap-2">
-          <span aria-hidden>Colors</span>
-          <Select label="Colors" className="w-44" value={theme} options={THEMES} onChange={(next) => changeSettings({ theme: next })} />
+          <label htmlFor="colors">Colors</label>
+          <Select id="colors" className="w-44" value={theme} options={THEMES} onChange={(next) => changeSettings({ theme: next })} />
         </div>
       </footer>
 

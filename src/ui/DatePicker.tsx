@@ -29,7 +29,7 @@ export function DatePicker({ id, value, onChange }: Props) {
   const { button, panel, open, shown, hide, panelProps } = usePopup(() => {
     const now = dayOf(Date.now())
     setToday(now)
-    setDay(value ?? now)
+    setDay(value && value >= FIRST ? value : now)
     setFocusDay(true)
   }, HEIGHT)
 
@@ -57,6 +57,14 @@ export function DatePicker({ id, value, onChange }: Props) {
       event.preventDefault()
       event.stopPropagation()
       return close()
+    }
+    if (event.key === 'Tab') {
+      // Goes around in the calendar, or it would stay open behind the next field.
+      const stops = [...panel.current!.querySelectorAll<HTMLElement>('button:not([tabindex="-1"])')]
+      const end = event.shiftKey ? stops[0] : stops.at(-1)
+      if (event.target !== end) return
+      event.preventDefault()
+      return (event.shiftKey ? stops.at(-1) : stops[0])!.focus()
     }
     if (!(event.target as HTMLElement).dataset.day) return
     const weekday = weekdayOf(day)
@@ -92,12 +100,12 @@ export function DatePicker({ id, value, onChange }: Props) {
                 <tr>{WEEKDAYS.map(([short, name]) => <th key={short} scope="col" abbr={name} className="h-7 font-normal text-muted">{short}</th>)}</tr>
               </thead>
               <tbody>
-                {monthOf(day).map((week) => (
-                  <tr key={week[0]}>
-                    {week.map((date) => (
-                      <td key={date} role="gridcell" aria-selected={date === value} className="p-0">
+                {monthOf(day).map((week, n) => (
+                  <tr key={n}>
+                    {week.map((date, i) => (
+                      <td key={i} role="gridcell" aria-selected={date === value} className="p-0">
                         <button
-                          type="button" data-day={date} tabIndex={date === day ? 0 : -1} aria-label={formatLongDay(date)}
+                          type="button" data-day={date} tabIndex={date === day ? 0 : -1} aria-label={formatLongDay(date)} disabled={date < FIRST || date > LAST}
                           aria-current={date === today ? 'date' : undefined} onClick={() => choose(date)}
                           className={`flex size-9 items-center justify-center rounded-md pointer-coarse:size-10 ${dayLook(date, day, value, today)}`}
                         >

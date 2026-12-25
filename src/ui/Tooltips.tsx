@@ -50,7 +50,7 @@ export function Tooltips() {
     }, options)
     for (const name of ['pointerdown', 'keydown', 'focusout', 'scroll']) document.addEventListener(name, hide, options)
     document.documentElement.addEventListener('pointerleave', hide, { signal: listeners.signal })
-    window.addEventListener('hashchange', hide, options)
+    for (const name of ['hashchange', 'resize']) window.addEventListener(name, hide, options)
     return () => {
       listeners.abort()
       hide()
