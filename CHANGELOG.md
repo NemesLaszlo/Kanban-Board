@@ -1,0 +1,19 @@
+# Changelog
+
+There are no releases: what is on `main` is online. This file lists what users notice.
+
+## 2026-12-25
+
+The app was written again from scratch. The boards of the old version are not carried over.
+
+- Runs without a server and without an account. Boards are stored in the browser.
+- Boards can be shared as files, and copies that were changed by several people can be merged.
+- Columns can be added, renamed, moved and deleted. They can have a limit.
+- Tasks have labels, a priority, a due date, a checklist and a history, next to people and comments.
+- A flow page shows how long tasks take, how many are finished each week and which ones are stuck.
+- Search and filters, undo and redo, an archive, backups, and an export for spreadsheets.
+- Works offline, on phones, with the keyboard, and in light and dark.
+
+## 2022-12-23
+
+The first version, with Next.js and Material UI.

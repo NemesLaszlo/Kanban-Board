@@ -1,0 +1,6 @@
+# Every text file is stored and checked out with LF, on Windows too: the scripts must run under any bash, and git
+# never warns about converting line endings.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary

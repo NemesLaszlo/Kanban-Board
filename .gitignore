@@ -1,36 +1,24 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+node_modules/
+dist/
+playwright-report/
+test-results/
+*.local
 
-# dependencies
-/node_modules
-/.pnp
-.pnp.js
+# Editors
+.vs/
+.vscode/
+.idea/
 
-# testing
-/coverage
+.env
+.env.*
 
-# next.js
-/.next/
-/out/
+# Claude Code: local settings, review packs, and plans, which stay on the machine
+.claude/settings.local.json
+.claude/worktrees/
+.local/
+_Plans/
+.playwright-mcp/
 
-# production
-/build
-
-# misc
+# Operating systems
 .DS_Store
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# local env files
-.env*.local
-
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+Thumbs.db
