@@ -102,7 +102,9 @@ export function planImport(incoming: Board[], existing: Board[]): ImportEntry[] 
 }
 
 /** A board of its own: it no longer merges with the original. */
-export function copyBoard(board: Board, name: string, now: Time): Board {
+/** A board of its own, with a note after its name. A file can have a name of 500 letters, and the note has to fit in. */
+export function copyBoard(board: Board, note: string, now: Time): Board {
+  const name = `${board.info.name.slice(0, 480)} (${note})`
   return { ...board, id: newId(), info: { ...board.info, id: newId(), name, createdAt: now, changed: {} } }
 }
 

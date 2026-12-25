@@ -58,9 +58,9 @@ export function WeekChart({ weeks }: { weeks: FlowReport['weeks'] }) {
             })}
           </svg>
         )}
-        {hovered !== null && (
-          <Tooltip x={middle(hovered)} width={width} title={`Week of ${formatDay(weeks[hovered]!.start)}`}>
-            <p><strong>{weeks[hovered]!.finished}</strong> finished</p>
+        {hovered !== null && weeks[hovered] && (
+          <Tooltip x={middle(hovered)} width={width} title={`Week of ${formatDay(weeks[hovered].start)}`}>
+            <p><strong>{weeks[hovered].finished}</strong> finished</p>
           </Tooltip>
         )}
       </div>

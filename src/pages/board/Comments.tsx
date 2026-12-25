@@ -13,7 +13,7 @@ export function Comments({ taskId }: { taskId: Id }) {
   const { board, apply, me, notify } = useBoard()
   const threads = threadsOf(board, taskId)
   const [answering, setAnswering] = useState<Id | null>(
-    () => threads.find(({ comment }) => readDraft(`answer.${comment.id}`) !== null)?.comment.id ?? null)
+    () => threads.find(({ comment }) => readDraft(`${board.id}.answer.${comment.id}`) !== null)?.comment.id ?? null)
   const add = (text: string, parentId: Id | null) => {
     apply((current, now) => addComment(current, { taskId, text, authorId: me, parentId }, now))
     setAnswering(null)
@@ -39,7 +39,7 @@ export function Comments({ taskId }: { taskId: Id }) {
                 {answering === comment.id && (
                   <li>
                     <CommentForm
-                      label="Your answer" action="Answer" draftKey={`answer.${comment.id}`} autoFocus
+                      label="Your answer" action="Answer" draftKey={`${board.id}.answer.${comment.id}`} autoFocus
                       onSave={(text) => add(text, comment.id)} onCancel={() => setAnswering(null)}
                     />
                   </li>
@@ -49,7 +49,7 @@ export function Comments({ taskId }: { taskId: Id }) {
           </li>
         ))}
       </ul>
-      <CommentForm label="New comment" action="Comment" draftKey={`comment.${taskId}`} onSave={(text) => add(text, null)} />
+      <CommentForm label="New comment" action="Comment" draftKey={`${board.id}.comment.${taskId}`} onSave={(text) => add(text, null)} />
     </section>
   )
 }
@@ -65,7 +65,7 @@ const LINK = 'text-sm text-muted underline hover:text-ink'
 
 function CommentView({ comment, onAnswer, onChange, onDelete }: CommentViewProps) {
   const { board, now } = useBoard()
-  const [editing, setEditing] = useState(() => readDraft(`edit.${comment.id}`) !== null)
+  const [editing, setEditing] = useState(() => readDraft(`${board.id}.edit.${comment.id}`) !== null)
   const author = comment.authorId ? board.people[comment.authorId] : undefined
   return (
     <article>
@@ -78,7 +78,7 @@ function CommentView({ comment, onAnswer, onChange, onDelete }: CommentViewProps
       </div>
       {editing ? (
         <CommentForm
-          label="Edit comment" action="Save" draftKey={`edit.${comment.id}`} initial={comment.text} autoFocus
+          label="Edit comment" action="Save" draftKey={`${board.id}.edit.${comment.id}`} initial={comment.text} autoFocus
           onSave={(text) => { onChange(comment.id, text); setEditing(false) }} onCancel={() => setEditing(false)}
         />
       ) : (

@@ -2,7 +2,10 @@ import { useState } from 'react'
 
 const PREFIX = 'kanban-board.draft.'
 
-/** The text that was typed under this key and never saved, or null. */
+/**
+ * The text that was typed under this key and never saved, or null. A copy of a board has the same tasks and comments, so
+ * the key has to name the board as well.
+ */
 export function readDraft(key: string): string | null {
   try {
     return sessionStorage.getItem(PREFIX + key)

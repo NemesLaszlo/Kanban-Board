@@ -20,8 +20,8 @@ export function BoardSettingsDialog({ onClose }: { onClose: () => void }) {
           apply((current, now) => {
             // Only what was changed here: another tab may have changed the rest.
             const next = changeInfo(current, {
-              name: name === opened.name ? undefined : name.trim(),
-              description: description === opened.description ? undefined : description.trim(),
+              name: name.trim() === opened.name ? undefined : name.trim(),
+              description: description.trim() === opened.description ? undefined : description.trim(),
             }, now)
             return next.info === current.info ? current : next
           })

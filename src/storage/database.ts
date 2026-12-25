@@ -39,13 +39,26 @@ export async function loadBoard(id: Id): Promise<Board | undefined> {
   return (await open()).get('boards', id)
 }
 
-/** Stores a new board, or merges it into the one with the same id. */
-export async function addBoard(board: Board): Promise<void> {
+/** Stores new boards, or merges them into the ones with the same id. All of them, or none if something fails. */
+export async function addBoards(boards: Board[]): Promise<void> {
   const tx = (await open()).transaction('boards', 'readwrite')
-  const stored = await tx.store.get(board.id)
-  await tx.store.put(stored ? mergeBoards(stored, board) : board)
+  try {
+    for (const board of boards) {
+      const stored = await tx.store.get(board.id)
+      await tx.store.put(stored ? mergeBoards(stored, board) : board)
+    }
+  } catch (error) {
+    // Without this, the browser would keep the boards before the one that failed.
+    tx.done.catch(() => {})
+    try {
+      tx.abort()
+    } catch {
+      // It was aborted already.
+    }
+    throw error
+  }
   await tx.done
-  announce(board.id)
+  for (const board of boards) announce(board.id)
 }
 
 /**

@@ -137,7 +137,7 @@ function mapEntities<E extends Entity>(entities: Record<Id, E>, change: (entity:
 
 /**
  * Applies what changed between two states to the current one. Undo is this with the states swapped: it takes back the
- * fields of one step, and leaves alone what else came in from another tab or a file since then.
+ * fields of one step, and leaves alone every field that was changed again since then, in another tab or by a file.
  */
 export function applyDifference(current: Board, from: Board, to: Board, now: Time): Board {
   const next: Board = { ...current, deleted: { ...current.deleted } }
@@ -180,7 +180,7 @@ function goesWithOwner(entity: Entity & { taskId?: Id; parentId?: Id | null }, b
 function applyEntityDifference<E extends Entity>(current: E, from: E, to: E, now: Time): E {
   const changes: Record<string, unknown> = {}
   for (const field of contentFields(to)) {
-    if (!sameValue(from[field], to[field])) changes[field] = to[field]
+    if (!sameValue(from[field], to[field]) && sameValue(current[field], from[field])) changes[field] = to[field]
   }
   return patch(current, changes as Partial<Omit<E, keyof Entity>>, now)
 }
@@ -203,6 +203,8 @@ export function summarizeTasks(before: Board, after: Board): MergeSummary {
       if (!old || !now || !sameContent(old, now)) touched.add((now ?? old)!.taskId)
     }
   }
+  // A task that went away and came back looks the same, but its history does not.
+  for (const move of Object.values(after.moves)) if (!before.moves[move.id]) touched.add(move.taskId)
   const summary: MergeSummary = { added: 0, changed: 0, removed: 0, settings: settingsDiffer(before, after) }
   for (const id of new Set([...Object.keys(before.tasks), ...Object.keys(after.tasks)])) {
     const old = before.tasks[id]

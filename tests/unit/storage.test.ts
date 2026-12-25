@@ -6,7 +6,7 @@ import { mergeBoards } from '../../src/domain/merge.ts'
 import type { Board } from '../../src/domain/model.ts'
 import { changeTask, deleteTask } from '../../src/domain/operations.ts'
 import { sampleBoard } from '../../src/domain/sample.ts'
-import { addBoard, deleteBoard, loadBoard, saveBoard } from '../../src/storage/database.ts'
+import { addBoards, deleteBoard, loadBoard, saveBoard } from '../../src/storage/database.ts'
 import { copyBoard, fileName, parseFile, planImport, writeFile } from '../../src/storage/file.ts'
 import { BoardSession } from '../../src/storage/session.ts'
 import { board, DAY, START, titles, withTask } from './helpers.ts'
@@ -57,7 +57,7 @@ describe('a file', () => {
   it('is planned as a merge when the board is already here', () => {
     const [base] = withTask(board(), 'A')
     const [newer] = withTask(base, 'B', 0, START + 1)
-    expect(planImport([newer, copyBoard(newer, 'Copy', START)], [base])).toMatchObject([
+    expect(planImport([newer, copyBoard(newer, 'copy', START)], [base])).toMatchObject([
       { existing: { id: base.id }, summary: { added: 1, changed: 0, removed: 0 } },
       { existing: null, summary: null },
     ])
@@ -113,7 +113,7 @@ describe('the table for spreadsheets', () => {
 describe('the database', () => {
   it('merges a save with what another tab has stored', async () => {
     const base = board()
-    await addBoard(base)
+    await addBoards([base])
     await saveBoard(withTask(base, 'Tab 1')[0])
     const stored = await saveBoard(withTask(base, 'Tab 2', 0, START + 1)[0])
     expect(titles(stored!, 0).sort()).toEqual(['Tab 1', 'Tab 2'])
@@ -121,7 +121,7 @@ describe('the database', () => {
 
   it('does not bring back a board that was deleted elsewhere', async () => {
     const base = board()
-    await addBoard(base)
+    await addBoards([base])
     await deleteBoard(base.id)
     expect(await saveBoard(base)).toBeNull()
     expect(await loadBoard(base.id)).toBeUndefined()
@@ -135,7 +135,7 @@ describe('a session', () => {
 
   beforeEach(async () => {
     base = board()
-    await addBoard(base)
+    await addBoards([base])
     session = new BoardSession(base.id)
     session.open()
     await vi.waitFor(() => expect(state().status).toBe('ready'))
@@ -183,4 +183,21 @@ it('reads the example in the documentation', () => {
   const example = /```json\r?\n(.*?)```/s.exec(dataGuide)![1]!
   const [imported] = parseFile(example)
   expect(Object.values(imported!.tasks).map((task) => task.title)).toEqual(['Plant ten tomatoes'])
+})
+
+it('the copy of a board with a very long name can be exported and imported', () => {
+  const b = board()
+  const copy = copyBoard({ ...b, info: { ...b.info, name: 'x'.repeat(500) } }, 'imported', START)
+  expect(parseFile(writeFile([copy], START))[0]!.info.name).toMatch(/x \(imported\)$/)
+})
+
+it('an import of several boards stores all of them or none', async () => {
+  const [good, bad] = [board(), { ...board(), info: { name: () => {} } } as unknown as Board]
+  await expect(addBoards([good, bad])).rejects.toThrow()
+  expect(await loadBoard(good.id)).toBeUndefined()
+})
+
+it('a table has no text that starts with a line break and then a formula', () => {
+  const [b] = withTask(board(), '\n=1+1')
+  expect(toCsv(b)).toContain(`"'\n=1+1"`)
 })

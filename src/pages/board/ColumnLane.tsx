@@ -24,7 +24,7 @@ interface Props {
 export function ColumnLane({ column, view, handleProps, isFirst, isLast }: Props) {
   const { board, apply, now, notify } = useBoard()
   const [dialog, setDialog] = useState<'edit' | 'delete' | null>(null)
-  const [adding, setAdding] = useState<'no' | 'yes' | 'restored'>(() => (readDraft(newTaskKey(column.id)) === null ? 'no' : 'restored'))
+  const [adding, setAdding] = useState<'no' | 'yes' | 'restored'>(() => (readDraft(newTaskKey(board.id, column.id)) === null ? 'no' : 'restored'))
   const tasks = view.tasks[column.id]!
   const size = view.sizes[column.id]!
   const overLimit = column.limit !== null && size > column.limit

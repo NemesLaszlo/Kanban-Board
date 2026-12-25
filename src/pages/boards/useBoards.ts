@@ -10,7 +10,11 @@ export function useBoards(): { boards: Board[] | null; failed: boolean; reload: 
 
   useEffect(() => {
     let current = true
-    loadBoards().then((loaded) => current && setBoards(loaded), () => current && setFailed(true))
+    loadBoards().then((loaded) => {
+      if (!current) return
+      setBoards(loaded)
+      setFailed(false)
+    }, () => current && setFailed(true))
     return () => {
       current = false
     }

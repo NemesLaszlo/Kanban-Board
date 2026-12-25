@@ -27,6 +27,6 @@ export function toCsv(board: Board): string {
 
 /** A text that starts like a formula gets an apostrophe, or a spreadsheet would run it. Some split at ; or a tab, so those are quoted too. */
 function cell(value: string): string {
-  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
+  const safe = /^[=+\-@\t\r\n]/.test(value) ? `'${value}` : value
   return /[",;\t\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe
 }

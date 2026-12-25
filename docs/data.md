@@ -90,6 +90,10 @@ An export is JSON. This is a board with one column and one task:
 You can write such a file with a script to bring tasks from another tool. The app checks it when you import it and names the
 first thing that is wrong. A file of the same `id` merges with the board you have; use a new `id` for a new board.
 
+The example has no `moves`, so the history of the task is empty. The flow page knows from the moves when work on a task
+started. For a task that is already in progress or done, add a move with `taskId`, `columnId`, `personId` (or `null`) and the
+time as `createdAt`.
+
 `version` goes up when the format changes. Every version of the app reads the files of older versions, and refuses those of
 newer ones instead of losing what it does not know.
 

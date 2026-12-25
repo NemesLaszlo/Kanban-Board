@@ -94,3 +94,18 @@ describe('the filter', () => {
     expect(matches(b, { ...task, assigneeIds: ['x'] }, { ...NO_FILTER, personId: 'none' }, START)).toBe(false)
   })
 })
+
+it('the time of a task starts with the work on it, not when it was put into Done by mistake', () => {
+  const [start, id] = withTask(board(), 'A')
+  const [todo, doing, done] = columnIds(start)
+  let b = start
+  for (const [i, column] of [done, todo, doing, done].entries()) b = moveTask(b, id, column, null, START + (i + 1) * DAY)
+  expect(taskFlows(b)[0]).toMatchObject({ startedAt: START + 3 * DAY, finishedAt: START + 4 * DAY })
+})
+
+it('moves stay in their order when the clock is set back', () => {
+  const [start, id] = withTask(board(), 'A')
+  const [, doing, done] = columnIds(start)
+  const b = moveTask(moveTask(start, id, doing, null, START + DAY), id, done, null, START - DAY)
+  expect(taskFlows(b)[0]).toMatchObject({ startedAt: START + DAY, finishedAt: START + DAY + 1 })
+})

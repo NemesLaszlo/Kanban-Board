@@ -17,8 +17,12 @@ const listeners = new Set<() => void>()
 
 function read(): Settings {
   try {
-    const stored: unknown = JSON.parse(localStorage.getItem(KEY) ?? '{}')
-    return { ...DEFAULTS, ...(stored as Partial<Settings>) }
+    const { theme, me, lastBackup } = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Settings>
+    return {
+      theme: theme === 'light' || theme === 'dark' ? theme : DEFAULTS.theme,
+      me: me && typeof me === 'object' ? me : DEFAULTS.me,
+      lastBackup: typeof lastBackup === 'number' ? lastBackup : DEFAULTS.lastBackup,
+    }
   } catch {
     return DEFAULTS
   }
@@ -30,7 +34,8 @@ function notify(): void {
 
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (event) => {
-    if (event.key !== KEY) return
+    // The key is null when everything was cleared.
+    if (event.key !== KEY && event.key !== null) return
     current = read()
     notify()
   })

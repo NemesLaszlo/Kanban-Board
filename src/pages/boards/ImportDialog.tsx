@@ -17,7 +17,7 @@ export function ImportDialog({ entries, onClose, onImport }: Props) {
   const merges = entries.some((entry) => entry.existing)
 
   const confirm = () => onImport(entries.map(({ incoming, existing }) =>
-    existing && asCopy ? copyBoard(incoming, `${incoming.info.name} (imported)`, Date.now()) : incoming))
+    existing && asCopy ? copyBoard(incoming, 'imported', Date.now()) : incoming))
 
   return (
     <Dialog title={`Import ${count(entries.length, 'board')}`} onClose={onClose}>

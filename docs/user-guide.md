@@ -157,8 +157,8 @@ finished work:
 | **Finished each week** | The last 12 weeks. The more even the bars are, the better you can plan |
 | **In progress, oldest first** | Tasks that already take longer than 85% of the finished ones are marked. Ask about these first |
 
-The numbers say little until ten or so tasks are finished. If you change what a column means, or delete one, the page
-counts its past moves by the new meaning. Each chart can be shown as a table.
+The numbers say little until ten or so tasks are finished. If you change what a column means, the page counts
+its past moves by the new meaning. Moves into a column that was deleted are no longer counted. Each chart can be shown as a table.
 
 ## Backups
 

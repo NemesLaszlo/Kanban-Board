@@ -6,9 +6,10 @@ import { Button, Field } from '../../ui/controls.tsx'
 import { Dialog, DialogActions } from '../../ui/Dialog.tsx'
 import { FIELD } from '../../ui/styles.ts'
 
-export function NewBoardDialog({ onClose, onCreate }: { onClose: () => void; onCreate: (board: Board) => void }) {
+export function NewBoardDialog({ onClose, onCreate }: { onClose: () => void; onCreate: (board: Board) => Promise<void> }) {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
+  const [saving, setSaving] = useState(false)
   const [template, setTemplate] = useState(TEMPLATES[0])
 
   return (
@@ -17,8 +18,9 @@ export function NewBoardDialog({ onClose, onCreate }: { onClose: () => void; onC
         className="space-y-4"
         onSubmit={(event) => {
           event.preventDefault()
-          if (!name.trim()) return
-          onCreate(createBoard(name.trim(), description.trim(), template.columns, Date.now()))
+          if (!name.trim() || saving) return
+          setSaving(true)
+          void onCreate(createBoard(name.trim(), description.trim(), template.columns, Date.now())).finally(() => setSaving(false))
         }}
       >
         <Field label="Name">

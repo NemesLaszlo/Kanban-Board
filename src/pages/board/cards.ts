@@ -54,4 +54,4 @@ function countCards(board: Board): Record<Id, CardCounts> {
 /** The element id of the button for a new task, and of the field that takes its place. */
 export const newTaskElementId = (columnId: Id) => `new-task-${columnId}`
 /** The key of its draft. */
-export const newTaskKey = (columnId: Id) => `task.${columnId}`
+export const newTaskKey = (boardId: Id, columnId: Id) => `${boardId}.task.${columnId}`

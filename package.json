@@ -8,7 +8,7 @@
   "repository": "github:NemesLaszlo/Kanban-Board",
   "type": "module",
   "engines": {
-    "node": ">=22.12"
+    "node": "^22.13.0 || >=24"
   },
   "scripts": {
     "dev": "vite",

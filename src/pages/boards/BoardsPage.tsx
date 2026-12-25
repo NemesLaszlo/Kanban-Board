@@ -7,7 +7,7 @@ import { sampleBoard } from '../../domain/sample.ts'
 import { count, formatAgo } from '../../lib/format.ts'
 import { useNow, useTitle } from '../../lib/hooks.ts'
 import { navigate, paths } from '../../lib/router.ts'
-import { addBoard, deleteBoard, keepStorage, loadBoards } from '../../storage/database.ts'
+import { addBoards, deleteBoard, keepStorage, loadBoards } from '../../storage/database.ts'
 import { copyBoard, exportBoards, FileError, planImport, readFile, type ImportEntry } from '../../storage/file.ts'
 import { changeSettings, useSettings, type Settings } from '../../storage/settings.ts'
 import { Button } from '../../ui/controls.tsx'
@@ -43,7 +43,7 @@ export function BoardsPage() {
 
   const open = async (board: Board) => {
     try {
-      await addBoard(board)
+      await addBoards([board])
       void keepStorage()
       navigate(paths.board(board.id))
     } catch {
@@ -133,7 +133,7 @@ export function BoardsPage() {
                   <div className="relative">
                     <BoardMenu
                       board={board}
-                      onCopy={() => void change(addBoard(copyBoard(board, `${board.info.name} (copy)`, Date.now())))}
+                      onCopy={() => void change(addBoards([copyBoard(board, 'copy', Date.now())]))}
                       onDelete={() => setDeleting(board)}
                     />
                   </div>
@@ -170,14 +170,14 @@ export function BoardsPage() {
         </label>
       </footer>
 
-      {creating && <NewBoardDialog onClose={() => setCreating(false)} onCreate={(board) => void open(board)} />}
+      {creating && <NewBoardDialog onClose={() => setCreating(false)} onCreate={open} />}
       {importing && (
         <ImportDialog
           entries={importing} onClose={() => setImporting(null)}
           onImport={(imported) => {
             setImporting(null)
             void keepStorage()
-            void change(Promise.all(imported.map(addBoard)).then(() => {}))
+            void change(addBoards(imported))
           }}
         />
       )}

@@ -1,4 +1,4 @@
-import { largest, lastChange, patch } from './entity.ts'
+import { fieldTime, largest, lastChange, patch } from './entity.ts'
 import { repair } from './merge.ts'
 import {
   newId, type Board, type ChecklistItem, type CollectionName, type Collections, type Column, type Comment, type Entity,
@@ -128,7 +128,7 @@ export function addTask(board: Board, { title, columnId, personId = null, id = n
     ...created(now, id), title, description: '', columnId, priority: 'normal', due: null, assigneeIds: [], labelIds: [],
     archivedAt: null, order: orders.length ? largest(orders) + ORDER_STEP : 0,
   }
-  return recordMove(put(board, 'tasks', task), id, columnId, personId, now)
+  return recordMove(put(board, 'tasks', task), id, columnId, personId)
 }
 
 export function changeTask(board: Board, id: Id, changes: Omit<Changes<Task>, 'columnId' | 'order'>, now: Time): Board {
@@ -141,11 +141,12 @@ export function moveTask(board: Board, id: Id, columnId: Id, beforeId: Id | null
   const siblings = Object.values(board.tasks).filter((other) => other.columnId === columnId || other.id === id)
   const orders = placeBefore(siblings, id, beforeId)
   const next = change(writeOrder(board, 'tasks', orders, now), 'tasks', id, { columnId }, now)
-  return task.columnId === columnId ? next : recordMove(next, id, columnId, personId, now)
+  return task.columnId === columnId ? next : recordMove(next, id, columnId, personId)
 }
 
-function recordMove(board: Board, taskId: Id, columnId: Id, personId: Id | null, now: Time): Board {
-  return put(board, 'moves', { ...created(now), taskId, columnId, personId })
+function recordMove(board: Board, taskId: Id, columnId: Id, personId: Id | null): Board {
+  // Later than the move before it, even if the clock was set back.
+  return put(board, 'moves', { ...created(fieldTime(board.tasks[taskId]!, 'columnId')), taskId, columnId, personId })
 }
 
 export function deleteTask(board: Board, id: Id, now: Time): Board {
@@ -175,6 +176,8 @@ export function deleteChecklistItem(board: Board, id: Id, now: Time): Board {
 export function addComment(board: Board, comment: { taskId: Id; text: string; authorId: Id | null; parentId?: Id | null }, now: Time): Board {
   const { taskId, text, authorId, parentId = null } = comment
   if (!board.tasks[taskId]) return board
+  // Another tab may have deleted the comment that is answered.
+  if (parentId && board.comments[parentId]?.taskId !== taskId) return board
   // An answer to an answer belongs to the first comment of the thread.
   const threadId = parentId && (board.comments[parentId]?.parentId ?? parentId)
   return put(board, 'comments', { ...created(now), taskId, text, authorId, parentId: threadId })

@@ -1,4 +1,4 @@
-import { DAY, dayOf } from './dates.ts'
+import { DAY, dayOf, startOfDay } from './dates.ts'
 import type { Board, Id, LabelColor, Priority, Time } from './model.ts'
 import {
   addChecklistItem, addComment, addLabel, addPerson, addTask, archiveTasks, changeTask, checklistOf, changeChecklistItem,
@@ -89,7 +89,7 @@ export function sampleBoard(now: Time): Board {
     board = addTask(board, { id, title: story.title, columnId: backlog, personId: people.Anna }, at(createdDays))
     board = changeTask(board, id, {
       labelIds: [labels[story.label]], assigneeIds: who ? [who] : [], priority: story.priority ?? 'normal',
-      description: story.description ?? '', due: story.dueIn === undefined ? null : dayOf(now + story.dueIn * DAY),
+      description: story.description ?? '', due: story.dueIn === undefined ? null : dayOf(startOfDay(now, story.dueIn)),
     }, at(createdDays))
     if (startedDays !== undefined || story.ready) {
       board = moveTask(board, id, ready, null, at(createdDays - 0.5), people.Anna)
@@ -97,7 +97,7 @@ export function sampleBoard(now: Time): Board {
     if (startedDays !== undefined) board = moveTask(board, id, progress, null, at(startedDays), who)
     if (reviewDays !== undefined) board = moveTask(board, id, review, null, at(reviewDays) + 60_000, who)
     if (finishedDays !== undefined) board = moveTask(board, id, done, null, at(finishedDays) + 120_000, people.Clara)
-    // Finished tasks leave the board after two weeks.
+    // Tasks that were finished more than two weeks ago have left the board.
     if (finishedDays !== undefined && finishedDays > 14) board = archiveTasks(board, [id], at(finishedDays - 14))
 
     for (const [text, isDone] of story.checklist ?? []) {

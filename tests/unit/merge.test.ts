@@ -163,6 +163,13 @@ describe('undo', () => {
     expect(titles(undone, 0)).toEqual(['Draft', 'From another tab'])
   })
 
+  it('leaves a field alone that someone else changed after the step', () => {
+    const [before, id] = withTask(board(), 'Draft')
+    const after = changeTask(before, id, { title: 'Mine', priority: 'high' }, START + 1)
+    const current = mergeBoards(after, changeTask(after, id, { title: 'By a colleague' }, START + 5))
+    expect(applyDifference(current, after, before, START + 9).tasks[id]).toMatchObject({ title: 'By a colleague', priority: 'normal' })
+  })
+
   it('brings back a deleted task, and a merge with the deletion does not take it away again', () => {
     const [start, id] = withTask(board(), 'Precious')
     const before = addComment(start, { taskId: id, text: 'Note', authorId: null }, START)
@@ -229,4 +236,11 @@ it('the summary of an import counts tasks, and a new comment is a change of its 
   other = deleteTask(changeTask(other, b, { title: 'B2' }, START + 1), c, START + 1)
   other = changeInfo(changeColumn(other, columnIds(other)[0], { limit: 3 }, START + 1), { name: 'Renamed' }, START + 1)
   expect(summarizeTasks(base, mergeBoards(base, other))).toEqual({ added: 1, changed: 2, removed: 1, settings: true })
+})
+
+it('the summary of an import counts a task that only has new history', () => {
+  const [b, id] = withTask(board(), 'A')
+  const [first, second] = columnIds(b)
+  const back = moveTask(moveTask(b, id, second, null, START + 1), id, first, null, START + 2)
+  expect(summarizeTasks(b, mergeBoards(b, back))).toMatchObject({ added: 0, changed: 1, removed: 0 })
 })

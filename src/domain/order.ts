@@ -25,11 +25,10 @@ export function placeBefore(siblings: Ordered[], id: Id, beforeId: Id | null): M
   const next = others[index]?.order
 
   if (previous === undefined && next === undefined) return new Map([[id, 0]])
-  if (previous === undefined) return new Map([[id, next! - ORDER_STEP]])
-  if (next === undefined) return new Map([[id, previous + ORDER_STEP]])
 
-  const middle = (previous + next) / 2
-  if (middle > previous && middle < next) return new Map([[id, middle]])
+  const position = previous === undefined ? next! - ORDER_STEP : next === undefined ? previous + ORDER_STEP : (previous + next) / 2
+  // Numbers have an end: between two neighbours, and next to a very large one from a file.
+  if (position > (previous ?? -Infinity) && position < (next ?? Infinity)) return new Map([[id, position]])
 
   const ids = others.map((sibling) => sibling.id)
   ids.splice(index, 0, id)

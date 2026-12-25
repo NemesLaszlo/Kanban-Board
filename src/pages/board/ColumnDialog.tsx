@@ -24,7 +24,7 @@ export function ColumnDialog({ column, onClose }: { column: Column | null; onClo
       }
       // Only what was changed here: another tab may have changed the rest.
       return changeColumn(board, opened.id, {
-        name: name === opened.name ? undefined : name.trim(),
+        name: name.trim() === opened.name ? undefined : name.trim(),
         stage: stage === opened.stage ? undefined : stage,
         limit: newLimit === opened.limit ? undefined : newLimit,
       }, now)

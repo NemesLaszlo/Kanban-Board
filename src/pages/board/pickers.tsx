@@ -17,7 +17,7 @@ export function PersonPicker({ selected, onChange }: PickerProps) {
   return (
     <Picker
       title="People" options={Object.values(board.people).sort(byName)} selected={selected} onChange={onChange}
-      mark={(person) => <Avatar person={person} />} newLabel="New person"
+      mark={(person) => <Avatar person={person} />} newLabel="New person" maxLength={100}
       chosen={(person) => <span className="flex items-center gap-2"><Avatar person={person} /> <span className="truncate">{person.name}</span></span>}
       onCreate={(name) => {
         const id = newId()
@@ -33,7 +33,7 @@ export function LabelPicker({ selected, onChange }: PickerProps) {
   return (
     <Picker
       title="Labels" options={Object.values(board.labels).sort(byName)} selected={selected} onChange={onChange}
-      mark={(label) => <LabelDot color={label.color} />} newLabel="New label"
+      mark={(label) => <LabelDot color={label.color} />} newLabel="New label" maxLength={50}
       chosen={(label) => <LabelChip label={label} />}
       onCreate={(name) => {
         const id = newId()
@@ -49,12 +49,13 @@ interface Option {
   name: string
 }
 
-function Picker<O extends Option>({ title, options, selected, onChange, mark, chosen, newLabel, onCreate }: PickerProps & {
+function Picker<O extends Option>({ title, options, selected, onChange, mark, chosen, newLabel, maxLength, onCreate }: PickerProps & {
   title: string
   options: O[]
   mark: (option: O) => ReactNode
   chosen: (option: O) => ReactNode
   newLabel: string
+  maxLength: number
   onCreate: (name: string) => void
 }) {
   const current = options.filter((option) => selected.includes(option.id))
@@ -78,7 +79,7 @@ function Picker<O extends Option>({ title, options, selected, onChange, mark, ch
                 </li>
               ))}
             </ul>
-            <AddForm label={newLabel} maxLength={50} onAdd={onCreate} />
+            <AddForm label={newLabel} maxLength={maxLength} onAdd={onCreate} />
           </div>
         </Popover>
       </div>

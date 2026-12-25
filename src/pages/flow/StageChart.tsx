@@ -26,7 +26,9 @@ export function StageChart({ days }: { days: FlowReport['days'] }) {
   const x = (i: number) => MARGIN.left + (days.length < 2 ? 0 : (i / (days.length - 1)) * (width - MARGIN.left - MARGIN.right))
   const y = (value: number) => MARGIN.top + (1 - value / max) * (HEIGHT - MARGIN.top - MARGIN.bottom)
   const select = (i: number) => setHovered(Math.min(days.length - 1, Math.max(0, i)))
-  const dateMarks = days.length < 2 ? [0] : [0, Math.round((days.length - 1) / 2), days.length - 1]
+  const lastDay = days.length - 1
+  const dateMarks = days.length < 3 ? [0, lastDay] : [0, Math.round(lastDay / 2), lastDay]
+  const read = hovered === null ? undefined : days[hovered]
 
   const area = (level: number) => {
     const below = (day: FlowReport['days'][number]) => STAGES.slice(0, level).reduce((sum, { stage }) => sum + day[stage], 0)
@@ -65,8 +67,8 @@ export function StageChart({ days }: { days: FlowReport['days'] }) {
             ))}
             {/* The line in the colour of the surface is the gap between the bands. */}
             {STAGES.map(({ stage, color }, level) => <path key={stage} d={area(level)} fill={color} stroke="var(--surface)" strokeWidth={2} strokeLinejoin="round" />)}
-            {dateMarks.map((i, n) => (
-              <text key={i} x={x(i)} y={HEIGHT - 6} textAnchor={(['start', 'middle', 'end'] as const)[n]} className="fill-muted text-xs">{formatDay(days[i]!.day)}</text>
+            {dateMarks.map((i) => (
+              <text key={i} x={x(i)} y={HEIGHT - 6} textAnchor={i === 0 ? 'start' : i === lastDay ? 'end' : 'middle'} className="fill-muted text-xs">{formatDay(days[i]!.day)}</text>
             ))}
             {hovered !== null && <line x1={x(hovered)} x2={x(hovered)} y1={MARGIN.top} y2={HEIGHT - MARGIN.bottom} stroke="var(--ink)" />}
           </svg>
@@ -81,6 +83,9 @@ export function StageChart({ days }: { days: FlowReport['days'] }) {
           </Tooltip>
         )}
       </div>
+      <p role="status" className="sr-only">
+        {read && `${formatDay(read.day)}: ${STAGES.toReversed().map(({ stage, name }) => `${read[stage]} ${name}`).join(', ')}`}
+      </p>
       <ChartTable
         head={['Day', 'Waiting', 'In progress', 'Done']}
         rows={days.toReversed().map((day) => [formatDay(day.day), day.waiting, day.active, day.done])}

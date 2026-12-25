@@ -30,7 +30,7 @@ export function taskFlows(board: Board): TaskFlow[] {
       const lastOutside = path.findLastIndex((step) => step.stage !== 'done')
       finishedAt = path[lastOutside + 1]?.at ?? path.at(-1)?.at ?? task.createdAt
     }
-    const startedAt = path.find((step) => step.stage !== 'waiting')?.at ?? finishedAt
+    const startedAt = (path.find((step) => step.stage === 'active') ?? path.find((step) => step.stage === 'done'))?.at ?? finishedAt
     return { task, createdAt: task.createdAt, startedAt, finishedAt, stages: path }
   })
 }

@@ -5,7 +5,7 @@ the change before you spend time on it.
 
 ## Building and testing
 
-You need Node.js 22.12 or newer.
+You need Node.js 22.13 or newer.
 
 ```bash
 npm ci

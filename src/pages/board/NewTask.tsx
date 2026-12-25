@@ -21,21 +21,21 @@ interface Props {
 
 /** Stays open after a task, for the next one. Several lines, pasted from a list, become several tasks. */
 export function NewTask({ column, autoFocus, isHidden, onClose }: Props) {
-  const { apply, me, notify } = useBoard()
-  const [text, setText] = useDraft(newTaskKey(column.id))
+  const { board, apply, me, notify } = useBoard()
+  const [text, setText] = useDraft(newTaskKey(board.id, column.id))
   const field = useRef<HTMLTextAreaElement>(null)
 
   const add = () => {
     const titles = text.split('\n').map((line) => line.trim()).filter(Boolean)
     if (titles.length === 0) return
     let hidden = 0
-    apply((board, now) => titles.reduce((next, title) => {
+    apply((current, now) => titles.reduce((next, title) => {
       const id = newId()
       const added = addTask(next, { id, title: title.slice(0, MAX_TITLE), columnId: column.id, personId: me }, now)
       if (added.tasks[id] && isHidden(added.tasks[id])) hidden++
       // The end of a title that is too long is not lost.
       return title.length > MAX_TITLE ? changeTask(added, id, { description: title }, now) : added
-    }, board))
+    }, current))
     if (hidden > 0) notify(`${count(hidden, 'task')} added, but hidden by the filter.`)
     setText('')
     field.current?.focus()

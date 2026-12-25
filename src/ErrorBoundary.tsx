@@ -4,15 +4,20 @@ import { exportBoards } from './storage/file.ts'
 import { Button } from './ui/controls.tsx'
 
 /** The last resort: whatever broke, the boards can still be saved as a file. */
-export class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
-  state = { error: null as Error | null }
+export class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null; saveFailed: boolean }> {
+  state = { error: null as Error | null, saveFailed: false }
 
   static getDerivedStateFromError(error: Error) {
     return { error }
   }
 
   #save = async () => {
-    exportBoards(await loadBoards(), 'all boards')
+    try {
+      exportBoards(await loadBoards(), 'all boards')
+      this.setState({ saveFailed: false })
+    } catch {
+      this.setState({ saveFailed: true })
+    }
   }
 
   render() {
@@ -25,6 +30,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
           <Button onClick={() => void this.#save()}>Save all boards as a file</Button>
           <Button look="primary" onClick={() => { window.location.hash = '#/'; window.location.reload() }}>Reload</Button>
         </div>
+        {this.state.saveFailed && <p role="alert" className="mt-3">The boards could not be read. Reload the page and try again.</p>}
         <pre className="mt-6 overflow-x-auto rounded border border-line bg-surface p-3 text-sm">{this.state.error.message}</pre>
       </main>
     )

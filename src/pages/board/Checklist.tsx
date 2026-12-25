@@ -32,7 +32,7 @@ export function Checklist({ taskId }: { taskId: Id }) {
         ))}
       </ul>
       <div className="mt-1">
-        <AddForm label="New item" draftKey={`item.${taskId}`} onAdd={(text) => apply((current, now) => addChecklistItem(current, taskId, text, now))} />
+        <AddForm label="New item" draftKey={`${board.id}.item.${taskId}`} onAdd={(text) => apply((current, now) => addChecklistItem(current, taskId, text, now))} />
       </div>
     </section>
   )

@@ -122,3 +122,16 @@ it('archived tasks are not on the board', () => {
   const [b, id] = withTask(board(), 'A')
   expect(tasksByColumn(archiveTasks(b, [id], START))[columnIds(b)[0]]).toEqual([])
 })
+
+it('a card lands at the end next to a position too large to count on from', () => {
+  const [one, a] = withTask(board(), 'A')
+  const [two] = withTask({ ...one, tasks: { [a]: { ...one.tasks[a]!, order: 1e300 } } }, 'B')
+  const b = Object.values(two.tasks).find((task) => task.title === 'B')!.id
+  expect(titles(moveTask(two, a, columnIds(two)[0], null, START + 1), 0)).toEqual(['B', 'A'])
+  expect(titles(moveTask(two, b, columnIds(two)[0], null, START + 1), 0)).toEqual(['A', 'B'])
+})
+
+it('an answer to a comment that is gone is not stored', () => {
+  const [b, id] = withTask(board(), 'A')
+  expect(addComment(b, { taskId: id, text: 'Late', authorId: null, parentId: newId() }, START)).toBe(b)
+})
