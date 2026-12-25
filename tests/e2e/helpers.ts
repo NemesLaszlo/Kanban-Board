@@ -1,11 +1,15 @@
+/** Steps that the browser tests share. They find things the way a user does: by their name on the page. */
+
 import { expect, type Locator, type Page } from '@playwright/test'
 
-export async function openExample(page: Page): Promise<void> {
-  await page.goto('')
+/** Opens the app and its example board, "Web shop". */
+export async function openExample(page: Page, url = ''): Promise<void> {
+  await page.goto(url)
   await page.getByRole('button', { name: 'Open an example' }).click()
   await expect(page.getByRole('heading', { name: 'Web shop' })).toBeVisible()
 }
 
+/** Makes a board with the columns To do, In progress and Done. */
 export async function createBoard(page: Page, name: string): Promise<void> {
   await page.goto('')
   await page.getByRole('button', { name: 'New board' }).click()
@@ -26,6 +30,7 @@ export function card(page: Page, title: string): Locator {
   return page.getByTestId('card').filter({ hasText: title })
 }
 
+/** Types new tasks into a column, one after the other. */
 export async function addTasks(page: Page, columnName: string, ...titles: string[]): Promise<void> {
   await column(page, columnName).getByRole('button', { name: 'Add task' }).click()
   const field = page.getByRole('textbox', { name: `New task in ${columnName}` })

@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { Button, IconButton } from './controls.tsx'
+import { UpdateNotice } from './UpdateNotice.tsx'
 
 interface DialogProps {
   title: string
@@ -56,10 +57,13 @@ export function Dialog({ title, onClose, children, wide = false, heading }: Dial
         <IconButton icon={X} label="Close" onClick={onClose} />
       </div>
       <div className="px-5 pt-3 pb-5">{children}</div>
+      {/* The one of the page is behind the dialog. */}
+      <UpdateNotice />
     </dialog>
   )
 }
 
+/** The buttons at the end of a dialog. */
 export function DialogActions({ children }: { children: ReactNode }) {
   return <div className="mt-5 flex flex-wrap justify-end gap-2">{children}</div>
 }
@@ -72,6 +76,7 @@ interface ConfirmProps {
   onClose: () => void
 }
 
+/** A question before something that is hard to take back. */
 export function ConfirmDialog({ title, children, action, onConfirm, onClose }: ConfirmProps) {
   return (
     <Dialog title={title} onClose={onClose}>
