@@ -1,3 +1,12 @@
+/**
+ * Everything that can happen to a board. Components pass these functions to `apply` of the open board (see
+ * src/pages/board/context.ts), which shows, saves and can undo the result.
+ *
+ * Each one takes a board and returns a new one, and never changes the old one, because undo and the merge compare the
+ * two. An id that no longer exists changes nothing: another tab may have deleted it in the meantime. The time is a
+ * parameter, so that a test can choose it.
+ */
+
 import { fieldTime, largest, lastChange, patch } from './entity.ts'
 import { repair } from './merge.ts'
 import {
@@ -6,14 +15,17 @@ import {
 } from './model.ts'
 import { byOrder, ORDER_STEP, placeBefore } from './order.ts'
 
-/** Every function here takes a board and returns a new one. An id that no longer exists changes nothing. */
-
+/** The fields that an operation may set. The id and the times are not among them. */
 type Changes<E extends Entity> = Partial<Omit<E, keyof Entity>>
 
+/** Adds an entity, or puts a new version in place of the old one. */
 function put<N extends CollectionName>(board: Board, name: N, entity: Collections[N][Id]): Board {
   return { ...board, [name]: { ...board[name], [entity.id]: entity } }
 }
 
+/**
+ * Changes fields of an entity, with their times. Nothing new means the same board, and then there is no step to undo.
+ */
 function change<N extends CollectionName>(board: Board, name: N, id: Id, changes: Changes<Collections[N][Id]>, now: Time): Board {
   const entity = board[name][id] as Collections[N][Id] | undefined
   if (!entity) return board
@@ -34,6 +46,7 @@ function remove(board: Board, name: CollectionName, id: Id, now: Time): Board {
   })
 }
 
+/** The id and the creation time of a new entity. Nothing in it has changed yet. */
 function created(now: Time, id: Id = newId()): Entity {
   return { id, createdAt: now, changed: {} }
 }
@@ -59,6 +72,7 @@ export function checklistOf(board: Board, taskId: Id): ChecklistItem[] {
   return Object.values(board.checklist).filter((item) => item.taskId === taskId).sort(byOrder)
 }
 
+/** For lists of people and labels. The id decides between equal names, so that they never change places. */
 export function byName(a: { name: string; id: Id }, b: { name: string; id: Id }): number {
   return a.name.localeCompare(b.name) || (a.id < b.id ? -1 : 1)
 }
@@ -82,6 +96,7 @@ export function changeInfo(board: Board, changes: { name?: string; description?:
   return { ...board, info: patch(board.info, changes, now) }
 }
 
+/** The new column is the last one. */
 export function addColumn(board: Board, name: string, stage: Stage, now: Time): Board {
   const last = columnsOf(board).at(-1)
   return put(board, 'columns', { ...created(now), name, stage, limit: null, order: last ? last.order + ORDER_STEP : 0 })
@@ -91,6 +106,7 @@ export function changeColumn(board: Board, id: Id, changes: Changes<Column>, now
   return change(board, 'columns', id, changes, now)
 }
 
+/** Puts a column in front of another one, or at the end when `beforeId` is null. */
 export function moveColumn(board: Board, id: Id, beforeId: Id | null, now: Time): Board {
   if (!board.columns[id]) return board
   return writeOrder(board, 'columns', placeBefore(Object.values(board.columns), id, beforeId), now)
@@ -106,6 +122,7 @@ export function deleteColumn(board: Board, id: Id, tasksTo: Id, now: Time, perso
   return remove(next, 'columns', id, now)
 }
 
+/** Writes the new positions that placeBefore() has found. */
 function writeOrder(board: Board, name: 'columns' | 'tasks' | 'checklist', orders: Map<Id, number>, now: Time): Board {
   let next = board
   for (const [id, order] of orders) next = change(next, name, id, { order }, now)
@@ -114,6 +131,7 @@ function writeOrder(board: Board, name: 'columns' | 'tasks' | 'checklist', order
 
 // Tasks
 
+/** `personId` is the one who adds the task, for its history. A caller that needs the id afterwards can choose it. */
 export interface NewTask {
   title: string
   columnId: Id
@@ -121,6 +139,7 @@ export interface NewTask {
   id?: Id
 }
 
+/** The new task is the last one in its column. */
 export function addTask(board: Board, { title, columnId, personId = null, id = newId() }: NewTask, now: Time): Board {
   if (!board.columns[columnId]) return board
   const orders = Object.values(board.tasks).filter((task) => task.columnId === columnId).map((task) => task.order)
@@ -131,10 +150,12 @@ export function addTask(board: Board, { title, columnId, personId = null, id = n
   return recordMove(put(board, 'tasks', task), id, columnId, personId)
 }
 
+/** For everything but the place of the task, which only moveTask() may change: a move has to be recorded. */
 export function changeTask(board: Board, id: Id, changes: Omit<Changes<Task>, 'columnId' | 'order'>, now: Time): Board {
   return change(board, 'tasks', id, changes, now)
 }
 
+/** Puts a task in front of another one, or at the end of the column when `beforeId` is null. */
 export function moveTask(board: Board, id: Id, columnId: Id, beforeId: Id | null, now: Time, personId: Id | null = null): Board {
   const task = board.tasks[id]
   if (!task || !board.columns[columnId]) return board
@@ -144,6 +165,7 @@ export function moveTask(board: Board, id: Id, columnId: Id, beforeId: Id | null
   return task.columnId === columnId ? next : recordMove(next, id, columnId, personId)
 }
 
+/** Writes down that a task entered a column. The history of a task and the flow page are made of these. */
 function recordMove(board: Board, taskId: Id, columnId: Id, personId: Id | null): Board {
   // Later than the move before it, even if the clock was set back.
   return put(board, 'moves', { ...created(fieldTime(board.tasks[taskId]!, 'columnId')), taskId, columnId, personId })
@@ -153,6 +175,10 @@ export function deleteTask(board: Board, id: Id, now: Time): Board {
   return remove(board, 'tasks', id, now)
 }
 
+/**
+ * Takes tasks off the board. They keep their column. A finished one still counts on the flow page, an unfinished one no
+ * longer does.
+ */
 export function archiveTasks(board: Board, ids: Id[], now: Time): Board {
   return ids.reduce((next, id) => changeTask(next, id, { archivedAt: now }, now), board)
 }

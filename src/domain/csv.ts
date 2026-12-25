@@ -1,9 +1,12 @@
+/** The export for spreadsheets. It goes one way only: a table cannot be imported. */
+
 import { byName, columnsOf } from './operations.ts'
 import { dayOf } from './dates.ts'
 import { cycleDays, taskFlows } from './flow.ts'
 import type { Board, Id } from './model.ts'
 import { byOrder } from './order.ts'
 
+/** The first row. The values of the other rows are in the same order. */
 const HEADER = ['Title', 'Description', 'Column', 'Priority', 'Due', 'People', 'Labels', 'Created', 'Started', 'Finished', 'Days', 'Archived']
 
 /** All tasks as a table for a spreadsheet (RFC 4180, with a byte order mark so that Excel reads it as UTF-8). */

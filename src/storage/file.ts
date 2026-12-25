@@ -1,11 +1,19 @@
+/**
+ * Boards as files: what is written, what is accepted, and what an import would do. docs/data.md describes the format.
+ */
+
 import { z } from 'zod'
 import { toCsv } from '../domain/csv.ts'
 import { DAY, dayOf } from '../domain/dates.ts'
 import { mergeBoards, summarizeTasks, type MergeSummary } from '../domain/merge.ts'
 import { LABEL_COLORS, newId, type Board, type Entity, type Time } from '../domain/model.ts'
 
-export const FILE_FORMAT = 'kanban-board'
-export const FILE_VERSION = 1
+/**
+ * A file that was exported once has to open for good. A change of the format needs a new version, and parseFile() then
+ * reads both.
+ */
+const FILE_FORMAT = 'kanban-board'
+const FILE_VERSION = 1
 
 /*
  * A file can come from anyone, so nothing in it is trusted. Ids have to be UUIDs, which also keeps out keys such as
@@ -30,6 +38,7 @@ function entity<S extends z.ZodRawShape>(fields: S) {
   return z.object({ id, createdAt: time, changed: z.object(times) as unknown as z.ZodType<Record<string, Time>>, ...fields })
 }
 
+/** Entities by id. Each has to be under its own id. */
 const collection = <T extends z.ZodType<Entity>>(schema: T) =>
   z.record(id, schema).refine((items) => Object.entries(items).every(([key, item]) => key === item.id), 'key and id differ')
 
@@ -57,10 +66,12 @@ const fileSchema = z.object({ boards: z.array(boardSchema).min(1).max(1000) })
 /** The message is written for the person who chose the file. */
 export class FileError extends Error {}
 
+/** The content of a file with these boards. */
 export function writeFile(boards: Board[], now: Time): string {
   return JSON.stringify({ format: FILE_FORMAT, version: FILE_VERSION, exportedAt: new Date(now).toISOString(), boards })
 }
 
+/** Reads the content of a file. Everything in it is checked first, and a FileError says what is wrong. */
 export function parseFile(content: string): Board[] {
   let json: unknown
   try {
@@ -86,6 +97,7 @@ export async function readFile(file: File): Promise<Board[]> {
   return parseFile(await file.text())
 }
 
+/** One board of a file, next to the copy in this browser. */
 export interface ImportEntry {
   incoming: Board
   /** The copy that is already here, if there is one. */
@@ -94,6 +106,7 @@ export interface ImportEntry {
   summary: MergeSummary | null
 }
 
+/** Works out what an import would do. Nothing is stored here: ImportDialog shows it and asks. */
 export function planImport(incoming: Board[], existing: Board[]): ImportEntry[] {
   return incoming.map((board) => {
     const mine = existing.find((other) => other.id === board.id) ?? null
@@ -101,18 +114,22 @@ export function planImport(incoming: Board[], existing: Board[]): ImportEntry[] 
   })
 }
 
-/** A board of its own: it no longer merges with the original. */
-/** A board of its own, with a note after its name. A file can have a name of 500 letters, and the note has to fit in. */
+/**
+ * A board of its own, with a note after its name: it no longer merges with the original. A name in a file can have 500
+ * letters, and the note has to fit in.
+ */
 export function copyBoard(board: Board, note: string, now: Time): Board {
   const name = `${board.info.name.slice(0, 480)} (${note})`
   return { ...board, id: newId(), info: { ...board.info, id: newId(), name, createdAt: now, changed: {} } }
 }
 
+/** The name in lowercase letters and numbers with hyphens between, at most 60 characters, and the day. */
 export function fileName(name: string, now: Time, extension: string): string {
   const slug = name.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '')
   return `${slug.slice(0, 60) || 'board'}-${dayOf(now)}.${extension}`
 }
 
+/** Gives a file to the user. The browser saves it, and nothing is sent anywhere. */
 function download(name: string, content: string, type: string): void {
   const url = URL.createObjectURL(new Blob([content], { type }))
   const link = document.createElement('a')
@@ -122,12 +139,13 @@ function download(name: string, content: string, type: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
 }
 
-
+/** Saves boards as one file, which can be imported again. */
 export function exportBoards(boards: Board[], name: string): void {
   const now = Date.now()
   download(fileName(name, now, 'json'), writeFile(boards, now), 'application/json')
 }
 
+/** Saves the tasks of a board as a table for a spreadsheet. */
 export function exportTable(board: Board): void {
   download(fileName(board.info.name, Date.now(), 'csv'), toCsv(board), 'text/csv;charset=utf-8')
 }

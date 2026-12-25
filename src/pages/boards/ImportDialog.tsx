@@ -58,6 +58,7 @@ export function ImportDialog({ entries, onClose, onImport }: Props) {
   )
 }
 
+/** One line for each board of the file. */
 function describe({ incoming, summary }: ImportEntry, asCopy: boolean): string {
   if (!summary) return `New board with ${count(Object.keys(incoming.tasks).length, 'task')}`
   if (asCopy) return `Separate board with ${count(Object.keys(incoming.tasks).length, 'task')}`

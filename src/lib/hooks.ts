@@ -1,3 +1,5 @@
+/** Small hooks that belong to no page. */
+
 import { useEffect, useRef, useState } from 'react'
 import type { Time } from '../domain/model.ts'
 
@@ -11,6 +13,7 @@ export function useNow(): Time {
   return now
 }
 
+/** Sets the title of the browser tab: this text, then the name of the app. */
 export function useTitle(title: string): void {
   useEffect(() => {
     document.title = title ? `${title} · Kanban Board` : 'Kanban Board'
@@ -29,6 +32,7 @@ export function useWidth<T extends HTMLElement>(): [React.RefObject<T | null>, n
   return [ref, width]
 }
 
+/** `ctrl` is also the Cmd key of a Mac. */
 export interface Shortcut {
   key: string
   ctrl?: boolean

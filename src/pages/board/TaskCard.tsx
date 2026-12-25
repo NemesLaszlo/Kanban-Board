@@ -8,6 +8,10 @@ import { openTask } from '../../lib/router.ts'
 import { Avatar, LabelChip } from '../../ui/controls.tsx'
 import type { CardCounts } from './cards.ts'
 
+/**
+ * The card gets what it shows as props and does not use BoardContext, or every change of the board would draw every
+ * card.
+ */
 interface Props {
   task: Task
   index: number
@@ -19,6 +23,7 @@ interface Props {
   now: Time
 }
 
+/** A task on the board. A click or Enter opens it. */
 function TaskCardView({ task, index, boardId, people, labels, counts, finished, now }: Props) {
   const open = () => openTask(boardId, task.id)
   const hasFooter = task.due || counts.items || counts.comments || task.assigneeIds.length > 0 || task.priority !== 'normal'
@@ -70,6 +75,7 @@ function TaskCardView({ task, index, boardId, people, labels, counts, finished, 
 /** Drawn again only when its own task changes, which keeps boards with hundreds of cards quick. */
 export const TaskCard = memo(TaskCardView)
 
+/** Only when it is not the normal one. */
 function Priority({ priority }: { priority: Task['priority'] }) {
   if (priority === 'normal') return null
   return priority === 'high'
@@ -77,6 +83,7 @@ function Priority({ priority }: { priority: Task['priority'] }) {
     : <span className="inline-flex items-center gap-0.5"><ArrowDown size={14} aria-hidden /> Low</span>
 }
 
+/** Red when it is over, yellow from two days before. A finished task has neither. */
 function Due({ due, finished, now }: { due: string; finished: boolean; now: Time }) {
   const days = daysUntil(due, now)
   const late = !finished && days < 0

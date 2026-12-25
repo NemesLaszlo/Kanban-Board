@@ -22,7 +22,7 @@ self.addEventListener('activate', (event) => {
   )
 })
 
-// The page asks for this when the user chooses to reload into the new version.
+// The page asks for this when it opens while a new version waits, and when the user chooses Reload (src/lib/updates.ts).
 self.addEventListener('message', (event) => {
   if (event.data === 'activate') self.skipWaiting()
 })

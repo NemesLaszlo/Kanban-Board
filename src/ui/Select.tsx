@@ -124,6 +124,7 @@ export function Select<V extends string>({ label, id, describedBy, value, option
   )
 }
 
+/** Only for the eyes: the text next to it says the same. */
 function Mark({ children }: { children: ReactNode }) {
   return <span aria-hidden className="flex shrink-0 items-center">{children}</span>
 }

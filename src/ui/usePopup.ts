@@ -1,3 +1,8 @@
+/**
+ * Panels that open next to a button: menus, lists and the calendar. They use the popovers of the browser, which are
+ * above everything, also above dialogs.
+ */
+
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 
 /**
@@ -20,9 +25,11 @@ export function placeNextTo(button: HTMLElement, height = 0): CSSProperties {
   }
 }
 
+/** The look of every panel. */
 export const PANEL = `fixed m-0 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-lg border border-line bg-surface p-1 text-ink shadow-lg
   transition-opacity duration-100 starting:open:opacity-0`
 
+/** What a control needs: `button` and `panel` are for the two elements, and `panelProps` goes on the panel. */
 interface Popup {
   button: RefObject<HTMLButtonElement | null>
   panel: RefObject<HTMLDivElement | null>

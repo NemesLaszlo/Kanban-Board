@@ -1,3 +1,5 @@
+/** The people and the labels of a task, each with a panel to choose from. */
+
 import type { ReactNode } from 'react'
 import { newId, type Id } from '../../domain/model.ts'
 import { addLabel, addPerson, byName } from '../../domain/operations.ts'
@@ -12,6 +14,7 @@ interface PickerProps {
   onChange: (ids: Id[]) => void
 }
 
+/** Who does the task. A new person can be added right here. */
 export function PersonPicker({ selected, onChange }: PickerProps) {
   const { board, apply } = useBoard()
   return (
@@ -28,6 +31,7 @@ export function PersonPicker({ selected, onChange }: PickerProps) {
   )
 }
 
+/** The labels of the task. A new label can be added right here. */
 export function LabelPicker({ selected, onChange }: PickerProps) {
   const { board, apply } = useBoard()
   return (
@@ -44,11 +48,13 @@ export function LabelPicker({ selected, onChange }: PickerProps) {
   )
 }
 
+/** What people and labels have in common. */
 interface Option {
   id: Id
   name: string
 }
 
+/** `mark` draws what stands before the name in the panel, `chosen` an entry that is on the task. */
 function Picker<O extends Option>({ title, options, selected, onChange, mark, chosen, newLabel, maxLength, onCreate }: PickerProps & {
   title: string
   options: O[]

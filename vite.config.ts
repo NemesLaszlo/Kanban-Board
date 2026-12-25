@@ -1,3 +1,4 @@
+// How the app is built. The two plugins below add the content security policy and the service worker to the build.
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import type { Plugin } from 'vite'

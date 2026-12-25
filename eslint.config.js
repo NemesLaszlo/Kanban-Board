@@ -1,3 +1,4 @@
+// The rules for `npm run lint`. There is no formatter: the style is in AGENTS.md.
 import js from '@eslint/js'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'

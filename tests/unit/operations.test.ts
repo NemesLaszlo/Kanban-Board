@@ -1,3 +1,5 @@
+/** What people can do on a board, one operation at a time. */
+
 import { describe, expect, it } from 'vitest'
 import {
   addColumn, addComment, addLabel, addPerson, addTask, archiveTasks, changeColumn, changeTask, columnsOf, deleteColumn,

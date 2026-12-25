@@ -5,9 +5,11 @@ import { useWidth } from '../../lib/hooks.ts'
 import { ticks } from './axis.ts'
 import { ChartTable, Tooltip } from './parts.tsx'
 
+/** The height of the drawing, in pixels. The width is that of its box. The margins hold the numbers and the dates. */
 const HEIGHT = 250
 const MARGIN = { top: 8, right: 0, bottom: 24, left: 30 }
 
+/** Bars with the number of tasks that were finished in each week. */
 export function WeekChart({ weeks }: { weeks: FlowReport['weeks'] }) {
   const [ref, width] = useWidth<HTMLDivElement>()
   const [hovered, setHovered] = useState<number | null>(null)

@@ -1,5 +1,9 @@
 import { Dialog } from '../../ui/Dialog.tsx'
 
+/**
+ * The first four and the last one are handled in BoardPage.tsx, the others by the cards, the drag and drop library and
+ * the dialogs.
+ */
 const SHORTCUTS: [keys: string[], action: string][] = [
   [['N'], 'New task in the first column'],
   [['/'], 'Search'],
@@ -12,6 +16,7 @@ const SHORTCUTS: [keys: string[], action: string][] = [
   [['?'], 'This list'],
 ]
 
+/** The keyboard shortcuts of the board page, as a list for the user. */
 export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog title="Keyboard shortcuts" onClose={onClose}>

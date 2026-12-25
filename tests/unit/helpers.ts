@@ -1,3 +1,5 @@
+/** Small boards for the unit tests. */
+
 import { newId, type Board, type Id } from '../../src/domain/model.ts'
 import { addTask, columnsOf, createBoard } from '../../src/domain/operations.ts'
 import { DAY } from '../../src/domain/dates.ts'
@@ -5,6 +7,7 @@ import { DAY } from '../../src/domain/dates.ts'
 export { DAY }
 export const START = new Date(2026, 0, 5, 9).getTime() // a Monday, in local time
 
+/** An empty board with three columns, one for each stage. */
 export function board(): Board {
   return createBoard('Test', '', [
     { name: 'To do', stage: 'waiting' },
@@ -13,15 +16,18 @@ export function board(): Board {
   ], START)
 }
 
+/** The ids of those three columns. */
 export function columnIds(board: Board): [Id, Id, Id] {
   return columnsOf(board).map((column) => column.id) as [Id, Id, Id]
 }
 
+/** The board with one more task, and the id of that task. */
 export function withTask(before: Board, title: string, column = 0, now = START): [Board, Id] {
   const id = newId()
   return [addTask(before, { id, title, columnId: columnIds(before)[column]! }, now), id]
 }
 
+/** The tasks of a column, from top to bottom. */
 export function titles(board: Board, column: number): string[] {
   const id = columnIds(board)[column]!
   return Object.values(board.tasks)

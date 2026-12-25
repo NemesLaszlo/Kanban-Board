@@ -1,3 +1,5 @@
+/** How dates, times and numbers are written, in American English with a 24-hour clock. */
+
 import { DAY, daysUntil } from '../domain/dates.ts'
 import type { Time } from '../domain/model.ts'
 
@@ -18,6 +20,7 @@ export const formatFullDay = (day: string) => fullDay.format(Date.parse(day))
 export const formatLongDay = (day: string) => longDay.format(Date.parse(day))
 export const formatMonth = (day: string) => monthAndYear.format(Date.parse(day))
 
+/** For a time in the past, such as "5 minutes ago". After a month it is a date. */
 export function formatAgo(time: Time, now: Time): string {
   const minutes = Math.floor((now - time) / 60_000)
   if (minutes < 1) return 'just now'
@@ -27,6 +30,7 @@ export function formatAgo(time: Time, now: Time): string {
   return days < 30 ? `${count(days, 'day')} ago` : `on ${dayWithYear.format(time)}`
 }
 
+/** For a due date: a word for the days around today, otherwise the date. */
 export function formatDue(due: string, now: Time): string {
   const days = daysUntil(due, now)
   if (days === 0) return 'Today'
@@ -37,11 +41,13 @@ export function formatDue(due: string, now: Time): string {
   return (year === new Date(now).getFullYear() ? day : dayWithYear).format(time)
 }
 
+/** For a length of time on the flow page. */
 export function formatDays(days: number): string {
   if (days < 1) return 'under a day'
   return days < 10 ? count(Number(days.toFixed(1)), 'day') : count(Math.round(days), 'day')
 }
 
+/** A number with its noun, such as "1 task" or "3 tasks". */
 export function count(value: number, noun: string): string {
   return `${value} ${noun}${value === 1 ? '' : 's'}`
 }

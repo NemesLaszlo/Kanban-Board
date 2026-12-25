@@ -12,6 +12,7 @@ const STAGES: { stage: Stage; name: string; color: string }[] = [
   { stage: 'active', name: 'In progress', color: 'var(--chart-active)' },
   { stage: 'waiting', name: 'Waiting', color: 'var(--chart-waiting)' },
 ]
+/** The height of the drawing, in pixels. The width is that of its box. The margins hold the numbers and the dates. */
 const HEIGHT = 230
 const MARGIN = { top: 8, right: 6, bottom: 24, left: 30 }
 
@@ -30,6 +31,7 @@ export function StageChart({ days }: { days: FlowReport['days'] }) {
   const dateMarks = days.length < 3 ? [0, lastDay] : [0, Math.round(lastDay / 2), lastDay]
   const read = hovered === null ? undefined : days[hovered]
 
+  /** The outline of one band: its upper edge from left to right, and back along its lower one. */
   const area = (level: number) => {
     const below = (day: FlowReport['days'][number]) => STAGES.slice(0, level).reduce((sum, { stage }) => sum + day[stage], 0)
     const top = days.map((day, i) => `${x(i)},${y(below(day) + day[STAGES[level]!.stage])}`)

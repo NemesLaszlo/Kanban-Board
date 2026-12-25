@@ -1,3 +1,5 @@
+/** Files, two people, two tabs, and no network. */
+
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { addTasks, card, cards, choose, createBoard, openExample, pick } from './helpers.ts'

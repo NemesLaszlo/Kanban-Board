@@ -1,5 +1,11 @@
+/*
+ * The look of the app: first the colors for light and dark, then the names that Tailwind makes classes from (such as
+ * bg-surface), then what every page has in common. Everything else is in classes next to the elements.
+ */
 @import 'tailwindcss';
 
+/* canvas: behind everything. column: a column. surface: cards, dialogs, fields. ink, muted: text. line, field: borders.
+   accent: the main button, links, the focus and what is chosen. */
 :root {
   color-scheme: light;
   --canvas: #f4f4f2;
@@ -98,6 +104,7 @@
     outline: 2px solid var(--accent);
     outline-offset: 1px;
   }
+  /* Thin and in the colors of the page. */
   * {
     scrollbar-width: thin;
     scrollbar-color: color-mix(in srgb, var(--field) 55%, transparent) transparent;
@@ -163,6 +170,7 @@
     }
   }
 
+  /* A drawn arrow in place of the one of the browser. */
   summary {
     display: flex;
     align-items: center;
@@ -211,6 +219,7 @@
   }
 }
 
+/* For people who get dizzy from movement. */
 @media (prefers-reduced-motion: reduce) {
   * {
     transition-duration: 0.01ms !important;

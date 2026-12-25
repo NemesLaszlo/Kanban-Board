@@ -20,7 +20,8 @@ export type Stage = 'waiting' | 'active' | 'done'
 
 export type Priority = 'low' | 'normal' | 'high'
 
-export interface BoardInfo extends Entity {
+/** The name and the description of the board itself. An entity of its own, so that they merge like everything else. */
+interface BoardInfo extends Entity {
   name: string
   description: string
 }
@@ -71,15 +72,17 @@ export interface Comment extends Entity {
 }
 
 /** A task entered a column. Moves are only added, never edited: they are the history of the board. */
-export interface Move extends Entity {
+interface Move extends Entity {
   taskId: Id
   columnId: Id
   personId: Id | null
 }
 
+/** The names of the colors, as they are in files. What they look like is in src/ui/controls.tsx. */
 export const LABEL_COLORS = ['blue', 'orange', 'aqua', 'yellow', 'pink', 'green', 'violet', 'red'] as const
 export type LabelColor = (typeof LABEL_COLORS)[number]
 
+/** The entities of a board, each kind by id. They refer to each other only by id, which keeps a merge simple. */
 export interface Collections {
   columns: Record<Id, Column>
   tasks: Record<Id, Task>
@@ -90,6 +93,7 @@ export interface Collections {
   moves: Record<Id, Move>
 }
 
+/** The names of the collections, for code that treats all of them alike, such as the merge. */
 export const COLLECTIONS = ['columns', 'tasks', 'people', 'labels', 'checklist', 'comments', 'moves'] as const satisfies readonly (keyof Collections)[]
 export type CollectionName = (typeof COLLECTIONS)[number]
 
@@ -100,6 +104,7 @@ export interface Board extends Collections {
   deleted: Record<Id, Time>
 }
 
+/** Ids are random, because two people can add things to their copies without knowing of each other. */
 export function newId(): Id {
   return crypto.randomUUID()
 }

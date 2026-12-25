@@ -1,3 +1,8 @@
+/**
+ * Two copies of a board, changed by different people or tabs. One group lets several people do random work and
+ * exchange copies in random order: all have to end up with the same board.
+ */
+
 import { describe, expect, it } from 'vitest'
 import { applyDifference, mergeBoards, repair, summarizeTasks } from '../../src/domain/merge.ts'
 import type { Board } from '../../src/domain/model.ts'

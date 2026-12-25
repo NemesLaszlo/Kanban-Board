@@ -7,6 +7,7 @@ import { Dialog } from '../../ui/Dialog.tsx'
 import { useBoard } from './context.ts'
 import { SearchField } from '../../ui/fields.tsx'
 
+/** The archived tasks, the last one first. They can go back on the board or be deleted. */
 export function ArchiveDialog({ onClose }: { onClose: () => void }) {
   const { board, apply, now, notify, notice } = useBoard()
   const [text, setText] = useState('')

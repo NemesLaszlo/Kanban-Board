@@ -6,6 +6,7 @@ import { IconButton } from '../../ui/controls.tsx'
 import { EditableText } from '../../ui/EditableText.tsx'
 import { useBoard } from './context.ts'
 
+/** The checklist of a task. An item is changed in its place, and there is always a field for the next one. */
 export function Checklist({ taskId }: { taskId: Id }) {
   const { board, apply } = useBoard()
   const items = checklistOf(board, taskId)

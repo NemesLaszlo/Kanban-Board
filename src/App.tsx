@@ -4,11 +4,12 @@ import { BoardsPage } from './pages/boards/BoardsPage.tsx'
 import { BoardPage } from './pages/board/BoardPage.tsx'
 import { useSettings } from './storage/settings.ts'
 import { Tooltips } from './ui/Tooltips.tsx'
-import { UpdateNotice } from './UpdateNotice.tsx'
+import { UpdateNotice } from './ui/UpdateNotice.tsx'
 
 const loadFlowPage = () => import('./pages/flow/FlowPage.tsx')
 const FlowPage = lazy(loadFlowPage)
 
+/** Shows the page that the address names. There are three, and the flow page with its charts is loaded separately. */
 export function App() {
   const route = useRoute()
   const { theme } = useSettings()

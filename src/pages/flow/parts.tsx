@@ -1,5 +1,8 @@
+/** What both charts need next to the drawing. */
+
 import type { ReactNode } from 'react'
 
+/** The numbers at the pointer. On the right half it opens to the left, so that it stays in the chart. */
 export function Tooltip({ x, width, title, children }: { x: number; width: number; title: string; children: ReactNode }) {
   const onLeft = x > width / 2
   return (

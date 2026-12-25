@@ -198,8 +198,9 @@ On a phone, swipe sideways to see the other columns. Hold a card for a moment to
 and choose another column. Each device has its own boards, so export and import to bring them to your phone.
 
 After the first visit the app works without a network. Most browsers can also install it (*Install app* or *Add to Home
-Screen* in their menu), and then it opens in its own window. When there is a new version, the app says so and waits until
-you choose **Reload**. Other tabs with the app stay as they are and ask on their own.
+Screen* in their menu), and then it opens in its own window. A new version that is already loaded starts when you
+open the app. In a tab that is open, the app says so and waits until you choose **Reload**. Other tabs with the app stay as
+they are and ask on their own.
 
 *Colors* at the bottom of the first page switches between light and dark.
 

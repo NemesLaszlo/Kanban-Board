@@ -61,11 +61,24 @@ not available, name opus for the run and record that the second opinion was lost
 | `src/domain/` | The board as data and everything that can happen to it: operations, merge, filter, flow, templates, CSV. No React, no storage |
 | `src/storage/` | IndexedDB, the open board with undo (`session.ts`), files, settings of this browser |
 | `src/pages/` | The three pages: boards, board, flow |
-| `src/ui/`, `src/lib/` | Shared controls, dialogs, popovers; router, hooks, formats |
+| `src/ui/`, `src/lib/` | Shared controls, dialogs, popovers; router, hooks, formats, updates |
 | `src/service-worker.js` | Offline use. The build fills in the version and the files (`vite.config.ts`) |
 | `tests/unit/`, `tests/e2e/` | Vitest; Playwright against the production build |
 | `scripts/` | Screenshots and the export of the diagrams |
 | `docs/` | Guides linked from `README.md`, the diagrams (`.drawio` with its `.png`) and the screenshots |
+
+`docs/architecture.md` has a table that says where to start for a change.
+
+### Code and comments
+
+- TypeScript without semicolons, single quotes, two spaces, lines up to about 120 characters, longer only for a row of
+  classes or props. Look at the files next to yours and write the same way.
+- A file says at its top, or at the one thing it exports, what it is for. Someone who opens it for the first time should
+  know after that whether they are in the right place.
+- An exported function gets a comment when its name does not say everything: what null means, what is left out, what it
+  does when something is missing. A name that says it all, such as `deleteTask`, needs none.
+- Inside the code, a comment says why, and names the case that would break without the line. It never repeats the code.
+- A comment is part of the change: one that is no longer true is a bug.
 
 ### Commands and checks
 

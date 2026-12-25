@@ -1,9 +1,16 @@
+/**
+ * The order of columns, tasks and checklist items. Each has a number, and a new place is a number between those of its
+ * neighbors.
+ */
+
 import type { Entity, Id } from './model.ts'
 
+/** An entity with a place among others. */
 interface Ordered extends Entity {
   order: number
 }
 
+/** The distance between two neighbors at first. It can be halved many times before the numbers run out. */
 export const ORDER_STEP = 1024
 
 /** The id decides between equal positions, so that every copy of a board shows the same order. */

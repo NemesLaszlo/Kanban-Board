@@ -1,3 +1,5 @@
+/** Fields for forms and for searching. They replace those of the browser, which look different in each one. */
+
 import { useEffect, useId, useRef, type ReactNode, type Ref } from 'react'
 import { Minus, Plus, Search, X } from 'lucide-react'
 import { FIELD } from './styles.ts'
@@ -77,6 +79,7 @@ export function NumberField({ id, describedBy, value, onChange, max, name }: {
   )
 }
 
+/** A field with a button that empties it. */
 export function SearchField({ label, value, onChange, className = '', ref }: {
   label: string
   value: string

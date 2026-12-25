@@ -1,3 +1,8 @@
+/**
+ * Everything that puts two states of a board together: merging copies, repairing the result, undo, and the summary
+ * before an import. The times that decide are explained in model.ts.
+ */
+
 import { contentFields, fieldTime, lastChange, patch, sameValue } from './entity.ts'
 import { COLLECTIONS, type Board, type Column, type Comment, type Entity, type Id, type Time } from './model.ts'
 
@@ -19,11 +24,13 @@ export function mergeBoards(a: Board, b: Board): Board {
   return repair(merged)
 }
 
-export function isDeleted(entity: Entity, deleted: Record<Id, Time>): boolean {
+/** A change after the deletion brings the entity back, so that nobody loses new work. */
+function isDeleted(entity: Entity, deleted: Record<Id, Time>): boolean {
   const at = deleted[entity.id]
   return at !== undefined && lastChange(entity) <= at
 }
 
+/** The later deletion counts. Gives back the same object when nothing is new. */
 function mergeDeleted(a: Record<Id, Time>, b: Record<Id, Time>): Record<Id, Time> {
   let merged = a
   for (const [id, at] of Object.entries(b)) {
@@ -34,6 +41,7 @@ function mergeDeleted(a: Record<Id, Time>, b: Record<Id, Time>): Record<Id, Time
   return merged
 }
 
+/** Merges the entities of one kind, and leaves out what is deleted. */
 function mergeCollection<E extends Entity>(a: Record<Id, E>, b: Record<Id, E>, deleted: Record<Id, Time>): Record<Id, E> {
   const merged: Record<Id, E> = {}
   let same = true
@@ -48,6 +56,7 @@ function mergeCollection<E extends Entity>(a: Record<Id, E>, b: Record<Id, E>, d
   return same ? a : merged
 }
 
+/** Takes each field from the side that changed it last. */
 function mergeEntity<E extends Entity>(a: E, b: E): E {
   if (a === b) return a
   if (a.createdAt !== b.createdAt) {
@@ -67,6 +76,10 @@ function mergeEntity<E extends Entity>(a: E, b: E): E {
   return merged
 }
 
+/**
+ * The same entity with an earlier creation. The time of each field is written down first, because it would move with
+ * it.
+ */
 function withCreatedAt<E extends Entity>(entity: E, createdAt: Time): E {
   if (entity.createdAt === createdAt) return entity
   return { ...entity, createdAt, changed: Object.fromEntries(contentFields(entity).map((field) => [field, fieldTime(entity, field)])) }
@@ -82,6 +95,7 @@ function winsTie(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) > JSON.stringify(b)
 }
 
+/** The same id in every copy, so that two copies that both lost all columns get one new column and not two. */
 const RESCUE_COLUMN_ID = '00000000-0000-4000-8000-000000000000'
 
 /**
@@ -120,10 +134,12 @@ export function repair(board: Board): Board {
   }
 }
 
+/** The ids that still exist. */
 function keepKnown(ids: Id[], known: Record<Id, Entity>): Id[] {
   return ids.every((id) => known[id]) ? ids : ids.filter((id) => known[id])
 }
 
+/** Changes each entity, or takes it out where `change` returns null. */
 function mapEntities<E extends Entity>(entities: Record<Id, E>, change: (entity: E) => E | null): Record<Id, E> {
   const mapped: Record<Id, E> = {}
   let same = true
@@ -173,10 +189,12 @@ export function applyDifference(current: Board, from: Board, to: Board, now: Tim
   return repair(next)
 }
 
+/** Whether something is gone because its task, or the comment that it answers, is gone in that board. */
 function goesWithOwner(entity: Entity & { taskId?: Id; parentId?: Id | null }, board: Board): boolean {
   return (entity.taskId !== undefined && !board.tasks[entity.taskId]) || (!!entity.parentId && !board.comments[entity.parentId])
 }
 
+/** Sets the fields that differ between `from` and `to`, unless the current value is no longer the one of `from`. */
 function applyEntityDifference<E extends Entity>(current: E, from: E, to: E, now: Time): E {
   const changes: Record<string, unknown> = {}
   for (const field of contentFields(to)) {
@@ -185,6 +203,7 @@ function applyEntityDifference<E extends Entity>(current: E, from: E, to: E, now
   return patch(current, changes as Partial<Omit<E, keyof Entity>>, now)
 }
 
+/** How many tasks a merge touches. */
 export interface MergeSummary {
   added: number
   changed: number
@@ -216,6 +235,7 @@ export function summarizeTasks(before: Board, after: Board): MergeSummary {
   return summary
 }
 
+/** Whether anything besides the tasks is different. */
 function settingsDiffer(before: Board, after: Board): boolean {
   return !sameContent(before.info, after.info) || (['columns', 'people', 'labels'] as const).some((name) => {
     const old = before[name] as Record<Id, Entity>
@@ -225,6 +245,7 @@ function settingsDiffer(before: Board, after: Board): boolean {
   })
 }
 
-export function sameContent<E extends Entity>(a: E, b: E): boolean {
+/** Whether two versions of an entity look the same to the user. The times do not count. */
+function sameContent<E extends Entity>(a: E, b: E): boolean {
   return a === b || contentFields(a).every((field) => sameValue(a[field], b[field]))
 }

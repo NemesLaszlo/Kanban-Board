@@ -78,6 +78,7 @@ export default function FlowPage({ boardId }: { boardId: Id }) {
   )
 }
 
+/** One of the numbers at the top. */
 function Figure({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col justify-between gap-1 bg-surface p-4">
@@ -87,6 +88,7 @@ function Figure({ label, value }: { label: string; value: string }) {
   )
 }
 
+/** A box with a title, and with a sentence on how to read what is in it. */
 function Panel({ title, note, children }: { title: string; note: string; children: ReactNode }) {
   return (
     <section className="min-w-0 rounded-lg border border-line bg-surface p-4">

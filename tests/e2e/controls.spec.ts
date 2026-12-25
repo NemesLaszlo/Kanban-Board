@@ -1,3 +1,5 @@
+/** The lists, the calendar and the other controls that the app draws itself. */
+
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { card, choose, column, createBoard, openExample } from './helpers.ts'

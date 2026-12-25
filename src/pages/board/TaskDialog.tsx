@@ -1,3 +1,5 @@
+/** An open task with everything that belongs to it. */
+
 import { useState } from 'react'
 import { Archive, ArchiveRestore, ArrowDown, ArrowUp, Minus, Trash2 } from 'lucide-react'
 import type { Id, Priority, Task } from '../../domain/model.ts'
@@ -90,6 +92,7 @@ export function TaskDialog({ task, onClose }: { task: Task; onClose: () => void 
   )
 }
 
+/** Shows the text with its links. Edit turns it into a field. Without a text it is a field at once. */
 function Description({ text, onSave }: { text: string; onSave: (text: string) => void }) {
   const [editing, setEditing] = useState(false)
   return (
@@ -105,6 +108,7 @@ function Description({ text, onSave }: { text: string; onSave: (text: string) =>
   )
 }
 
+/** The columns that the task has been in, the last one first. */
 function History({ task }: { task: Task }) {
   const { board } = useBoard()
   const nameOf = (id: Id | null) => (id && board.people[id]?.name) || null
