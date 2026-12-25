@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { Button, IconButton } from './controls.tsx'
 import { UpdateNotice } from './UpdateNotice.tsx'
@@ -26,9 +26,13 @@ export function Dialog({ title, onClose, children, wide = false, heading }: Dial
     }
     return () => dialog.close()
   }, [])
-  // The button that had the focus can be gone, for example with the person that it removed.
-  useLayoutEffect(() => {
-    if (document.activeElement === document.body) ref.current!.focus()
+  // The button that had the focus can be gone, for example with the person that it removed. Not at once: a field that
+  // saves when it is left draws the dialog while the focus is on its way to the next field, and nothing has it then.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (document.activeElement === document.body) ref.current?.focus()
+    })
+    return () => clearTimeout(timer)
   })
   return (
     <dialog

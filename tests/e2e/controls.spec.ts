@@ -170,6 +170,22 @@ test('a button with only an icon shows its name under the mouse, above a dialog 
   await expect(tip).toBeVisible()
 })
 
+test('a click goes from a changed field into the next one', async ({ page }) => {
+  await openExample(page)
+  await card(page, 'Size table').click()
+  const dialog = page.getByRole('dialog')
+  const comment = dialog.getByRole('textbox', { name: 'New comment' })
+  await dialog.getByRole('textbox', { name: 'Title' }).click()
+  await page.keyboard.type('New ')
+  await comment.click()
+  await page.keyboard.type('Hello')
+  await expect(comment).toHaveValue('Hello')
+  await dialog.getByRole('textbox', { name: 'Title' }).click()
+  await page.keyboard.type('Even ')
+  await page.keyboard.press('Tab')
+  await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused()
+})
+
 test('a slow tap does not select the text of a button', async ({ page }) => {
   await page.goto('')
   const styles = await page.getByRole('button', { name: 'Open an example' }).evaluate((button) => {
