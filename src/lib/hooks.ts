@@ -45,7 +45,7 @@ export function useShortcuts(shortcuts: Shortcut[]): void {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement
-      if (target.closest('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return
+      if (target.closest('input, textarea, [contenteditable]') || document.querySelector('dialog[open]')) return
       if (event.altKey || event.defaultPrevented) return
       const ctrl = event.ctrlKey || event.metaKey
       const match = latest.current.find((shortcut) =>

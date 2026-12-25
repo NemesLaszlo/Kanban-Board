@@ -9,10 +9,10 @@ unless the owner accepts it with the reason recorded.
    when the change is one that users touch?
 2. **The plan.** Does the change do what its plan or issue says, all of it and only that?
 3. **Invariants.** Does it leave the hard invariants in `AGENTS.md` alone, or name the owner's decision?
-4. **Tests.** Is new behaviour covered by a test that fails without it, and a bug fix by one that reproduced the bug?
+4. **Tests.** Is new behavior covered by a test that fails without it, and a bug fix by one that reproduced the bug?
 5. **Privacy.** Does everything stay in the browser? No request to another server, no real data in tests or screenshots?
 6. **Docs.** Did the comments, `README.md`, `docs/`, the screenshots and `CHANGELOG.md` move with it?
-7. **Dependencies.** Is each new or bumped package needed, free of known advisories, and under a licence that fits MIT?
+7. **Dependencies.** Is each new or bumped package needed, free of known advisories, and under a license that fits MIT?
 8. **Evidence.** Does every claim in the report point at a test, a capture or a measured number?
 
 ## Sensitive areas

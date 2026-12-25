@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { addTasks, card, cards, choose, column, createBoard, openExample } from './helpers.ts'
+import { addTasks, card, cards, choose, column, createBoard, openExample, pick } from './helpers.ts'
 
 test('the back button saves the field that is being edited', async ({ page }) => {
   await openExample(page)
@@ -71,7 +71,7 @@ test('the focus goes back to the card, or to what is left', async ({ page }) => 
   await page.keyboard.press('Escape')
   await expect(task).toBeFocused()
   await page.keyboard.press('Enter')
-  await page.getByRole('dialog').getByRole('combobox', { name: 'Column' }).selectOption('Ready')
+  await pick(page.getByRole('dialog'), 'Column', 'Ready')
   await page.keyboard.press('Escape')
   await expect(task).toBeFocused()
   await page.keyboard.press('Enter')
@@ -101,7 +101,7 @@ test('a message offers to undo only its own change', async ({ page }) => {
 
 test('a removed person leaves no filter and no name behind', async ({ page }) => {
   await openExample(page)
-  await page.getByLabel('Person', { exact: true }).selectOption('David')
+  await pick(page, 'Person', 'David')
   await choose(page, 'Board menu', 'People')
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('listitem').filter({ has: page.getByRole('textbox', { name: 'Name of David' }) }).getByRole('radio').check()
@@ -111,12 +111,12 @@ test('a removed person leaves no filter and no name behind', async ({ page }) =>
   await page.keyboard.press('Escape')
   await expect(cards(page, 'Backlog')).toHaveCount(4)
   await card(page, 'Size table').click()
-  await expect(page.getByRole('dialog').getByRole('combobox', { name: /^as/ })).toHaveValue('')
+  await expect(page.getByRole('dialog').getByRole('combobox', { name: 'Write as' })).toHaveText('nobody')
 })
 
 test('a task that the filter hides is announced', async ({ page }) => {
   await openExample(page)
-  await page.getByLabel('Label', { exact: true }).selectOption('Bug')
+  await pick(page, 'Label', 'Bug')
   await page.locator('h1').click()
   await page.keyboard.press('n')
   await page.keyboard.type('No label yet')
@@ -127,7 +127,7 @@ test('a task that the filter hides is announced', async ({ page }) => {
 test('only the column scrolls when it is long', async ({ page }) => {
   await createBoard(page, 'Garden')
   await choose(page, 'Actions for column To do', 'Edit column')
-  await page.getByLabel(/Limit/).fill('5')
+  await page.getByRole('spinbutton').fill('5')
   await page.getByRole('button', { name: 'Save' }).click()
   await choose(page, 'Board menu', 'People')
   await page.getByRole('textbox', { name: 'Name of a new person' }).fill('Anna')
@@ -137,7 +137,7 @@ test('only the column scrolls when it is long', async ({ page }) => {
   await page.getByRole('textbox', { name: 'New task in To do' }).fill(Array.from({ length: 40 }, (_, i) => `Task ${i}`).join('\n'))
   await page.keyboard.press('Enter')
   await cards(page, 'To do').last().click()
-  await page.getByLabel('Priority').selectOption('high')
+  await pick(page, 'Priority', 'High')
   await page.getByRole('button', { name: 'Change people' }).click()
   await page.getByRole('checkbox', { name: 'Anna' }).check()
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0)

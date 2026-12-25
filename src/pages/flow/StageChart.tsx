@@ -6,7 +6,7 @@ import { useWidth } from '../../lib/hooks.ts'
 import { ticks } from './axis.ts'
 import { ChartTable, Tooltip } from './parts.tsx'
 
-// From the bottom up. The colours stay with the stage.
+// From the bottom up. The colors stay with the stage.
 const STAGES: { stage: Stage; name: string; color: string }[] = [
   { stage: 'done', name: 'Done', color: 'var(--chart-done)' },
   { stage: 'active', name: 'In progress', color: 'var(--chart-active)' },
@@ -65,7 +65,7 @@ export function StageChart({ days }: { days: FlowReport['days'] }) {
                 <text x={MARGIN.left - 6} y={y(value)} dy="0.32em" textAnchor="end" className="fill-muted text-xs tabular-nums">{value}</text>
               </g>
             ))}
-            {/* The line in the colour of the surface is the gap between the bands. */}
+            {/* The line in the color of the surface is the gap between the bands. */}
             {STAGES.map(({ stage, color }, level) => <path key={stage} d={area(level)} fill={color} stroke="var(--surface)" strokeWidth={2} strokeLinejoin="round" />)}
             {dateMarks.map((i) => (
               <text key={i} x={x(i)} y={HEIGHT - 6} textAnchor={i === 0 ? 'start' : i === lastDay ? 'end' : 'middle'} className="fill-muted text-xs">{formatDay(days[i]!.day)}</text>

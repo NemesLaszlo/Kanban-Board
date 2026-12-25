@@ -48,12 +48,12 @@ export function ColumnLane({ column, view, handleProps, isFirst, isLast }: Props
     <section id={`column-${column.id}`} aria-label={column.name} className="flex max-h-full min-h-0 w-full flex-col rounded-lg bg-column">
       <div className="flex items-center gap-1 px-1.5 pt-2 pb-1">
         <span
-          {...handleProps} aria-label={`Move column ${column.name}`} title="Drag to move the column"
+          {...handleProps} aria-label={`Move column ${column.name}`} data-tip="Drag to move the column"
           className="inline-flex size-6 shrink-0 cursor-grab items-center justify-center rounded text-muted"
         >
           <GripVertical size={16} aria-hidden />
         </span>
-        <h2 className="min-w-0 truncate font-semibold" title={column.name}>{column.name}</h2>
+        <h2 className="min-w-0 truncate font-semibold" data-tip={column.name}>{column.name}</h2>
         <span className={`flex-1 px-1 text-sm whitespace-nowrap ${overLimit ? 'font-semibold text-danger' : 'text-muted'}`}>
           {size}{column.limit !== null && ` / ${column.limit}`}
           {column.limit !== null && <span className="sr-only"> tasks, the limit</span>}

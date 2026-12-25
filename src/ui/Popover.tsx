@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { BUTTON_STYLES } from './styles.ts'
+import { PANEL, placeNextTo } from './usePopup.ts'
 
 interface PopoverProps {
   label: string
@@ -18,23 +19,11 @@ export function Popover({ label, icon: Icon, trigger, look = 'plain', children }
   const [open, setOpen] = useState(false)
   const [place, setPlace] = useState<CSSProperties>({})
 
-  const position = () => {
-    const box = button.current!.getBoundingClientRect()
-    const { clientWidth, clientHeight } = document.documentElement
-    const below = clientHeight - box.bottom > Math.min(320, box.top)
-    const left = box.left + box.width / 2 < clientWidth / 2
-    setPlace({
-      ...(below ? { top: box.bottom + 4, bottom: 'auto' } : { bottom: clientHeight - box.top + 4, top: 'auto' }),
-      ...(left ? { left: Math.max(8, box.left), right: 'auto' } : { right: Math.max(8, clientWidth - box.right), left: 'auto' }),
-      maxHeight: (below ? clientHeight - box.bottom : box.top) - 12,
-    })
-  }
-
   return (
     <>
       <button
         ref={button} type="button" popoverTarget={id} aria-expanded={open}
-        aria-label={label} title={label}
+        aria-label={label} data-tip={Icon && label}
         className={Icon
           ? 'inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-ink/8 hover:text-ink'
           : BUTTON_STYLES[look]}
@@ -45,11 +34,11 @@ export function Popover({ label, icon: Icon, trigger, look = 'plain', children }
         id={id} popover="auto" role="group" aria-label={label} style={place}
         onBeforeToggle={(event) => {
           if (event.newState !== 'open') return
-          position()
+          setPlace(placeNextTo(button.current!))
           setOpen(true)
         }}
         onToggle={(event) => setOpen(event.newState === 'open')}
-        className="fixed m-0 max-w-[calc(100vw-1rem)] min-w-52 overflow-y-auto rounded-md border border-line bg-surface p-1 text-ink shadow-lg"
+        className={`${PANEL} min-w-52`}
       >
         {open && children}
       </div>

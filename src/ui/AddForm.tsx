@@ -22,7 +22,7 @@ export function AddForm({ label, onAdd, action = 'Add', maxLength = 500, draftKe
         setText('')
       }}
     >
-      <input className={`${FIELD} min-w-0`} value={text} onChange={(event) => setText(event.target.value)} aria-label={label} placeholder={label} maxLength={maxLength} />
+      <input autoComplete="off" className={`${FIELD} min-w-0`} value={text} onChange={(event) => setText(event.target.value)} aria-label={label} placeholder={label} maxLength={maxLength} />
       <Button type="submit">{action}</Button>
     </form>
   )

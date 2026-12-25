@@ -6,4 +6,7 @@ export const BUTTON_STYLES = {
   danger: `${BUTTON} border border-danger text-danger hover:bg-danger/8`,
 }
 
-export const FIELD = 'w-full rounded-md border border-field bg-surface px-2.5 py-1.5 text-ink'
+export const FIELD = 'w-full rounded-md border border-field bg-surface px-2.5 py-1.5 text-ink not-aria-invalid:hover:border-ink'
+
+/** A button that looks like a field and opens a list or a calendar. */
+export const CONTROL = 'flex min-h-9 items-center gap-2 rounded-md border px-2.5 text-left text-sm text-ink'

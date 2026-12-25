@@ -88,6 +88,8 @@ bash scripts/diagrams.sh                      # .drawio to .png, needs Docker
   `vite.config.ts` enforces it.
 - An imported file is untrusted. It passes the schema in `file.ts` before anything uses it.
 - An import never overwrites without showing what it will do, and a failed save is never silent.
+- No control has the look of the browser: use those in `src/ui/`, and `data-tip` in place of `title`. No `<select>`, no date
+  or number field, no `required`.
 - Everything works with the keyboard, on a phone 360 pixels wide, and in light and dark.
 - The names `kanban-board` (database, channel, start of the cache name) and `kanban-board.settings` (localStorage) stay: they are where the data is.
 - Runtime dependencies stay few: React, drag and drop, idb, zod and icons. Another one needs a reason in the pull request.

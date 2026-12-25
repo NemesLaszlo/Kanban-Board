@@ -34,7 +34,7 @@ export function EditableText({ value, onSave, label, required = false, multiline
   const Element = multiline ? 'textarea' : 'input'
   return (
     <Element
-      aria-label={label} placeholder={placeholder} maxLength={maxLength} value={draft ?? value}
+      autoComplete="off" aria-label={label} placeholder={placeholder} maxLength={maxLength} value={draft ?? value}
       className={`${FIELD} ${multiline ? 'block field-sizing-content min-h-24' : ''} ${className}`}
       onChange={(event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setDraft(event.target.value)}
       onBlur={save}

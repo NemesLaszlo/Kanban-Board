@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { daysUntil, dayOf, startOfWeek } from '../../src/domain/dates.ts'
+import { addDays, addMonths, daysUntil, dayOf, monthOf, startOfWeek } from '../../src/domain/dates.ts'
 import { flowReport, percentile, taskFlows } from '../../src/domain/flow.ts'
 import { matches, NO_FILTER } from '../../src/domain/filter.ts'
 import { archiveTasks, changeTask, moveTask } from '../../src/domain/operations.ts'
@@ -108,4 +108,16 @@ it('moves stay in their order when the clock is set back', () => {
   const [, doing, done] = columnIds(start)
   const b = moveTask(moveTask(start, id, doing, null, START + DAY), id, done, null, START - DAY)
   expect(taskFlows(b)[0]).toMatchObject({ startedAt: START + DAY, finishedAt: START + DAY + 1 })
+})
+
+it('the calendar counts over months, leap years and changes of the clock', () => {
+  expect(addDays('2027-03-27', 2)).toBe('2027-03-29')
+  expect(addDays('2027-01-01', -1)).toBe('2026-12-31')
+  expect(addMonths('2028-01-31', 1)).toBe('2028-02-29')
+  expect(addMonths('2027-01-31', -2)).toBe('2026-11-30')
+  expect(addMonths('2028-02-29', 12)).toBe('2029-02-28')
+  const february = monthOf('2027-02-14') // starts on a Monday
+  expect(february.map((week) => week.length)).toEqual([7, 7, 7, 7, 7, 7])
+  expect(february[0]![0]).toBe('2027-02-01')
+  expect(monthOf('2026-11-30')[0]).toEqual(['2026-10-26', '2026-10-27', '2026-10-28', '2026-10-29', '2026-10-30', '2026-10-31', '2026-11-01'])
 })

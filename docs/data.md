@@ -5,7 +5,7 @@
 | Where | What | Exported? |
 |---|---|---|
 | IndexedDB, database `kanban-board`, store `boards` | One entry for each board, with everything in it | Yes |
-| localStorage, key `kanban-board.settings` | Colours, who you are on each board, the time of the last backup | No |
+| localStorage, key `kanban-board.settings` | Colors, who you are on each board, the time of the last backup | No |
 | sessionStorage, keys `kanban-board.draft.*` | Texts that were typed but not sent, until the tab is closed | No |
 | Cache storage, `kanban-board:<folder>:<version>` | The files of the app, for offline use | No |
 

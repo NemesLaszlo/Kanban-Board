@@ -89,7 +89,7 @@ accounts. Mark which one is **me**: your comments and moves then carry that name
 not part of an exported board.
 
 **Labels** group tasks across the columns, for example by kind of work or by customer. Each has a name and one of eight
-colours. The name is always written next to the colour.
+colors. The name is always written next to the color.
 
 ## Finding tasks
 
@@ -185,6 +185,9 @@ Go from card to card with Tab. On a Mac, use Cmd instead of Ctrl.
 | Esc | Closes a dialog. In a field you have changed, it takes the change back first |
 | ? | Shows this list |
 
+In a list, the arrows and the first letters of a name find an entry, Enter chooses it and Esc closes the list. In the
+calendar, the arrows go to another day, Page Up and Page Down to another month, and with Shift to another year.
+
 A column moves the same way: select the dots in front of its name and press Space.
 
 ## Phones and offline use
@@ -198,7 +201,7 @@ After the first visit the app works without a network. Most browsers can also in
 Screen* in their menu), and then it opens in its own window. When there is a new version, the app says so and waits until
 you choose **Reload**. Other tabs with the app stay as they are and ask on their own.
 
-*Colours* at the bottom of the first page switches between light and dark.
+*Colors* at the bottom of the first page switches between light and dark.
 
 ## Questions
 

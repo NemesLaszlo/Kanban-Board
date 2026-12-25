@@ -26,7 +26,7 @@ export function PeopleDialog({ onClose }: { onClose: () => void }) {
               onSave={(name) => apply((current, now) => renamePerson(current, person.id, name, now))}
             />
             <label className="flex items-center gap-1.5 px-1 text-sm whitespace-nowrap">
-              <input type="radio" name="me" className="accent-accent" checked={me === person.id} onChange={() => setMe(board.id, person.id)} />
+              <input type="radio" name="me" checked={me === person.id} onChange={() => setMe(board.id, person.id)} />
               me
             </label>
             <IconButton

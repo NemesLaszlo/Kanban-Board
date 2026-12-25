@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
-import { addTasks, card, cards, choose, createBoard, openExample } from './helpers.ts'
+import { addTasks, card, cards, choose, createBoard, openExample, pick } from './helpers.ts'
 
 async function exportBoard(page: Page): Promise<string> {
   const download = page.waitForEvent('download')
@@ -24,7 +24,7 @@ test('two people work on copies and merge them', async ({ browser }) => {
 
   // Both change the same task, each something else.
   await card(bence, 'Plant tomatoes').click()
-  await bence.getByRole('dialog').getByLabel('Column').selectOption('Done')
+  await pick(bence.getByRole('dialog'), 'Column', 'Done')
   await bence.getByRole('button', { name: 'Close' }).click()
   await addTasks(bence, 'In progress', 'Water the lawn')
   await card(anna, 'Plant tomatoes').click()

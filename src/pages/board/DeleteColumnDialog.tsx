@@ -2,10 +2,10 @@ import { useState } from 'react'
 import type { Column, Id } from '../../domain/model.ts'
 import { columnsOf, deleteColumn } from '../../domain/operations.ts'
 import { count } from '../../lib/format.ts'
-import { Field } from '../../ui/controls.tsx'
+import { ControlField } from '../../ui/fields.tsx'
 import { ConfirmDialog } from '../../ui/Dialog.tsx'
 import { useBoard } from './context.ts'
-import { FIELD } from '../../ui/styles.ts'
+import { Select } from '../../ui/Select.tsx'
 
 export function DeleteColumnDialog({ column, onClose }: { column: Column; onClose: () => void }) {
   const { board, apply, me, notify } = useBoard()
@@ -25,11 +25,14 @@ export function DeleteColumnDialog({ column, onClose }: { column: Column; onClos
       }}
     >
       {tasks === 0 ? <p>The column is empty.</p> : (
-        <Field label={`Move its ${count(tasks, 'task')} to`} hint="Archived tasks count too, and stay archived.">
-          <select className={FIELD} value={target.id} onChange={(event) => setChosen(event.target.value)}>
-            {others.map((other) => <option key={other.id} value={other.id}>{other.name}</option>)}
-          </select>
-        </Field>
+        <ControlField label={`Move its ${count(tasks, 'task')} to`} hint="Archived tasks count too, and stay archived.">
+          {(id, hintId) => (
+            <Select
+              id={id} describedBy={hintId} className="w-full" value={target.id} onChange={setChosen}
+              options={others.map((other) => ({ value: other.id, label: other.name }))}
+            />
+          )}
+        </ControlField>
       )}
     </ConfirmDialog>
   )

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Copy, Download, FileUp, MoreHorizontal, Plus, Trash2 } from 'lucide-react'
+import { Copy, Download, FileUp, Monitor, Moon, MoreHorizontal, Plus, Sun, Trash2 } from 'lucide-react'
 import { largest, lastChange } from '../../domain/entity.ts'
 import { COLLECTIONS, type Board, type Entity, type Id, type Stage, type Time } from '../../domain/model.ts'
 import { DAY } from '../../domain/dates.ts'
@@ -13,6 +13,7 @@ import { changeSettings, useSettings, type Settings } from '../../storage/settin
 import { Button } from '../../ui/controls.tsx'
 import { ConfirmDialog, Dialog, DialogActions } from '../../ui/Dialog.tsx'
 import { MenuItem, Popover } from '../../ui/Popover.tsx'
+import { Select, type SelectOption } from '../../ui/Select.tsx'
 import { ImportDialog } from './ImportDialog.tsx'
 import { NewBoardDialog } from './NewBoardDialog.tsx'
 import { useBoards } from './useBoards.ts'
@@ -29,6 +30,12 @@ function stageCounts(board: Board): Record<Stage, number> {
   }
   return counts
 }
+
+const THEMES: SelectOption<Settings['theme']>[] = [
+  { value: 'system', label: 'As the system', mark: <Monitor size={16} className="text-muted" /> },
+  { value: 'light', label: 'Light', mark: <Sun size={16} className="text-muted" /> },
+  { value: 'dark', label: 'Dark', mark: <Moon size={16} className="text-muted" /> },
+]
 
 export function BoardsPage() {
   useTitle('')
@@ -157,17 +164,10 @@ export function BoardsPage() {
       <footer className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-4 text-sm text-muted">
         <a className="underline hover:text-ink" href="https://github.com/NemesLaszlo/Kanban-Board/blob/main/docs/user-guide.md">User guide</a>
         <a className="underline hover:text-ink" href="https://github.com/NemesLaszlo/Kanban-Board">Source code</a>
-        <label className="ml-auto flex items-center gap-2">
-          Colours
-          <select
-            value={theme} onChange={(event) => changeSettings({ theme: event.target.value as Settings['theme'] })}
-            className="rounded-md border border-field bg-surface px-2 py-1 text-ink"
-          >
-            <option value="system">As the system</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
-        </label>
+        <div className="ml-auto flex items-center gap-2">
+          <label htmlFor="colors">Colors</label>
+          <Select id="colors" className="w-44" value={theme} options={THEMES} onChange={(next) => changeSettings({ theme: next })} />
+        </div>
       </footer>
 
       {creating && <NewBoardDialog onClose={() => setCreating(false)} onCreate={open} />}

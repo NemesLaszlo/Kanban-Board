@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import type { Comment, Id } from '../../domain/model.ts'
 import { addComment, byName, changeComment, deleteComment, threadsOf } from '../../domain/operations.ts'
 import { readDraft, useDraft } from '../../lib/drafts.ts'
@@ -6,6 +6,7 @@ import { formatAgo, formatDateTime } from '../../lib/format.ts'
 import { setMe } from '../../storage/settings.ts'
 import { Avatar, Button } from '../../ui/controls.tsx'
 import { LinkedText } from '../../ui/LinkedText.tsx'
+import { Select } from '../../ui/Select.tsx'
 import { useBoard } from './context.ts'
 import { FIELD } from '../../ui/styles.ts'
 
@@ -72,7 +73,7 @@ function CommentView({ comment, onAnswer, onChange, onDelete }: CommentViewProps
       <div className="mb-0.5 flex flex-wrap items-center gap-2">
         {author && <Avatar person={author} />}
         <span className="font-medium">{author?.name ?? 'Someone'}</span>
-        <time className="text-sm text-muted" title={formatDateTime(comment.createdAt)}>
+        <time className="text-sm text-muted" dateTime={new Date(comment.createdAt).toISOString()} data-tip={formatDateTime(comment.createdAt)}>
           {formatAgo(comment.createdAt, now)}{comment.changed.text && ', edited'}
         </time>
       </div>
@@ -108,6 +109,7 @@ interface CommentFormProps {
 function CommentForm({ label, action, draftKey, initial = '', autoFocus, onSave, onCancel }: CommentFormProps) {
   const { board, me } = useBoard()
   const [text, setText] = useDraft(draftKey, initial)
+  const selectId = useId()
   const people = Object.values(board.people).sort(byName)
   const save = () => {
     if (!text.trim()) return
@@ -133,13 +135,16 @@ function CommentForm({ label, action, draftKey, initial = '', autoFocus, onSave,
         <Button type="submit" disabled={!text.trim()}>{action}</Button>
         {onCancel && <Button look="quiet" onClick={cancel}>Cancel</Button>}
         {!initial && people.length > 0 && (
-          <label className="flex min-w-0 items-center gap-1.5 text-sm text-muted">
-            as
-            <select className="min-w-0 rounded-md border border-field bg-surface px-2 py-1 text-ink" value={me ?? ''} onChange={(event) => setMe(board.id, event.target.value)}>
-              {!me && <option value="">nobody</option>}
-              {people.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}
-            </select>
-          </label>
+          <div className="flex min-w-0 items-center gap-1.5 text-sm text-muted">
+            <label htmlFor={`${selectId}-as`}>as</label>
+            <Select
+              id={`${selectId}-as`} label="Write as" className="max-w-52 min-w-0" value={me ?? ''} onChange={(person) => setMe(board.id, person)}
+              options={[
+                ...(me ? [] : [{ value: '', label: 'nobody' }]),
+                ...people.map((person) => ({ value: person.id, label: person.name, mark: <Avatar person={person} /> })),
+              ]}
+            />
+          </div>
         )}
       </div>
     </form>

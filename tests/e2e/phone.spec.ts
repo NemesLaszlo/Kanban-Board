@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { addTasks, card, cards, createBoard, openExample } from './helpers.ts'
+import { addTasks, card, cards, createBoard, openExample, pick } from './helpers.ts'
 
 test('nothing but the columns is wider than the screen', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 700 })
@@ -23,7 +23,7 @@ test('a task moves to another column without dragging', async ({ page }) => {
   await card(page, 'One').click()
   const dialog = page.getByRole('dialog')
   expect((await dialog.boundingBox())!.width).toBe(page.viewportSize()!.width)
-  await dialog.getByLabel('Column').selectOption('Done')
+  await pick(dialog, 'Column', 'Done')
   await dialog.getByRole('button', { name: 'Close' }).click()
   await expect(cards(page, 'Done')).toHaveText(['One'])
 })
