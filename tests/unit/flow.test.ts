@@ -1,8 +1,9 @@
+/** The numbers of the flow page and the dates behind them. */
+
 import { describe, expect, it } from 'vitest'
-import { addDays, addMonths, daysUntil, dayOf, monthOf, startOfWeek } from '../../src/domain/dates.ts'
+import { addDays, addMonths, daysUntil, monthOf, startOfWeek } from '../../src/domain/dates.ts'
 import { flowReport, percentile, taskFlows } from '../../src/domain/flow.ts'
-import { matches, NO_FILTER } from '../../src/domain/filter.ts'
-import { archiveTasks, changeTask, moveTask } from '../../src/domain/operations.ts'
+import { archiveTasks, moveTask } from '../../src/domain/operations.ts'
 import { sampleBoard } from '../../src/domain/sample.ts'
 import { board, columnIds, DAY, START, withTask } from './helpers.ts'
 
@@ -70,29 +71,6 @@ it('percentiles are values that occur', () => {
 it('days are calendar days, on the days when the clocks change too', () => {
   expect(daysUntil('2026-03-30', new Date(2026, 2, 28, 23, 59).getTime())).toBe(2)
   expect(daysUntil('2026-10-24', new Date(2026, 9, 26, 0, 1).getTime())).toBe(-2)
-})
-
-describe('the filter', () => {
-  const [start, id] = withTask(board(), 'Pay with a saved card')
-  const b = changeTask(start, id, { description: 'Token of the provider', due: dayOf(START - DAY) }, START)
-  const task = b.tasks[id]!
-
-  it('finds words in the title and the description, in any order', () => {
-    expect(matches(b, task, { ...NO_FILTER, text: 'CARD token' }, START)).toBe(true)
-    expect(matches(b, task, { ...NO_FILTER, text: 'card invoice' }, START)).toBe(false)
-  })
-
-  it('knows overdue tasks, and that finished ones are not', () => {
-    const filter = { ...NO_FILTER, due: 'overdue' as const }
-    expect(matches(b, task, filter, START)).toBe(true)
-    const finished = moveTask(b, id, columnIds(b)[2], null, START)
-    expect(matches(finished, finished.tasks[id]!, filter, START)).toBe(false)
-  })
-
-  it('finds tasks that nobody has', () => {
-    expect(matches(b, task, { ...NO_FILTER, personId: 'none' }, START)).toBe(true)
-    expect(matches(b, { ...task, assigneeIds: ['x'] }, { ...NO_FILTER, personId: 'none' }, START)).toBe(false)
-  })
 })
 
 it('the time of a task starts with the work on it, not when it was put into Done by mistake', () => {

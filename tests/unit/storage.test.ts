@@ -1,3 +1,5 @@
+/** Files, the table for spreadsheets, saving and undo, with a database in memory in place of the one of the browser. */
+
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import dataGuide from '../../docs/data.md?raw'

@@ -12,11 +12,30 @@ The app is a set of static files. All of the work happens in the browser.
 |---|---|---|
 | `src/domain/` | The board as data, and everything that can happen to it: operations, merge, filter, flow, CSV | Nothing else. No React, no storage, and the time is a parameter |
 | `src/storage/` | The database, the open board, files, settings | `domain` |
-| `src/ui/`, `src/lib/` | Buttons, dialogs, popovers; router, hooks, formats | React |
+| `src/ui/`, `src/lib/` | Buttons, fields, dialogs, popovers; router, hooks, formats, updates | `domain`, and React |
 | `src/pages/` | The three pages: boards, board, flow | All of the above |
 
 The rules of the board are plain functions that take a board and return a new one. This is why they can be tested without a
 browser, and why undo, saving and merging can all be built on the same idea: compare two boards.
+
+## Where to change what
+
+Each file says at its top, or at the one thing it exports, what it is for.
+
+| To change | Start in |
+|---|---|
+| What a task, a column or a person has | `src/domain/model.ts`, then the schema in `src/storage/file.ts` and the table in [data.md](data.md). Old boards and files must still open |
+| What can happen to a board | `src/domain/operations.ts` |
+| How two copies become one, and undo | `src/domain/merge.ts` |
+| How boards are stored, and what tabs tell each other | `src/storage/database.ts`, `src/storage/session.ts` |
+| The page of a board | `src/pages/board/BoardPage.tsx` puts the parts together; `context.ts` is what they all can use |
+| A dialog of the board menu | `src/pages/board/BoardDialogs.tsx` lists them |
+| An open task | `src/pages/board/TaskDialog.tsx` |
+| The search and the filters | `src/domain/filter.ts`, `src/pages/board/BoardHeader.tsx` |
+| The first page, import and backup | `src/pages/boards/BoardsPage.tsx`, `useBoardActions.ts` |
+| The numbers and charts of the flow page | `src/domain/flow.ts`, `src/pages/flow/` |
+| Colors, light and dark | `src/index.css` |
+| Offline use and new versions | `src/service-worker.js`, `src/lib/updates.ts` |
 
 ## What happens when you change something
 
@@ -50,9 +69,15 @@ The address after the `#` says what is open, because a static host only knows re
 ## Offline use
 
 The build writes `sw.js`, a service worker with the list of all files and a version made from their content. It keeps the
-files in a cache and answers from there. A new version is loaded in the background and waits until the user chooses
-*Reload*, so a page never mixes files of two versions. Only the tab in which the user clicked reloads. The others offer the
-reload again, because someone may be in the middle of a sentence there.
+files in a cache and answers from there, so a page never mixes files of two versions.
+
+`src/lib/updates.ts` brings people a new version. The browser loads it in the background: when a page opens, when someone
+comes back to an open tab, and once an hour. What happens then depends on the page:
+
+- **A page that opens** starts a new version that is already loaded. Nobody has begun to work there yet.
+- **A page that is open** shows *A new version is ready* and waits for a click on *Reload*. The message is also in open
+  dialogs. Only the tab with the click reloads. The others offer it too, because someone may be in the middle of a sentence
+  there.
 
 ## Security
 
@@ -70,7 +95,7 @@ What this does not cover is in [SECURITY.md](../SECURITY.md).
 | Tests | What they check |
 |---|---|
 | `tests/unit/` | The rules, the database and the file format. One test lets several people do random work on copies, exchange them in random order, and checks that all end up with the same board |
-| `tests/e2e/` | The production build in Chromium, Firefox and WebKit, and on two phones: dragging with the mouse and the keyboard, two people who merge, two tabs, no network, and accessibility with [axe](https://github.com/dequelabs/axe-core) in light and dark |
+| `tests/e2e/` | The production build in Chromium, Firefox and WebKit, and on two phones: dragging with the mouse and the keyboard, two people who merge, two tabs, no network, a new version, and accessibility with [axe](https://github.com/dequelabs/axe-core) in light and dark |
 
 ## Decisions
 

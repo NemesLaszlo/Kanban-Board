@@ -1,3 +1,5 @@
+/** The columns that a new board can start with. */
+
 import type { Stage } from './model.ts'
 
 export interface Template {
@@ -6,6 +8,7 @@ export interface Template {
   columns: { name: string; stage: Stage; limit?: number }[]
 }
 
+/** The first one is chosen at the start. The type says that there is one. */
 export const TEMPLATES: [Template, ...Template[]] = [
   {
     id: 'basic',

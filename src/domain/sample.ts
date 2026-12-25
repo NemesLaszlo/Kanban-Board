@@ -1,3 +1,8 @@
+/**
+ * The example that a new visitor can open: a team that builds a web shop. It is made with the same operations that the
+ * app uses, with times in the past, so the flow page has something to show.
+ */
+
 import { DAY, dayOf, startOfDay } from './dates.ts'
 import type { Board, Id, LabelColor, Priority, Time } from './model.ts'
 import {

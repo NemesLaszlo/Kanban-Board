@@ -1,3 +1,7 @@
+/**
+ * Keeps texts that were typed but not saved. They are in sessionStorage: for this tab only, and gone when it is closed.
+ */
+
 import { useState } from 'react'
 
 const PREFIX = 'kanban-board.draft.'

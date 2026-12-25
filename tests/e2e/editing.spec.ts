@@ -1,3 +1,5 @@
+/** Nothing that someone typed gets lost, whatever closes the field. */
+
 import { expect, test } from '@playwright/test'
 import { addTasks, card, cards, choose, column, createBoard, openExample, pick } from './helpers.ts'
 

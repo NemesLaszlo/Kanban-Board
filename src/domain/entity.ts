@@ -1,3 +1,8 @@
+/**
+ * The fields of an entity and the times of their changes. Everything that is saved, merged or undone goes through these
+ * functions.
+ */
+
 import type { Entity, Time } from './model.ts'
 
 const BOOKKEEPING = new Set(['id', 'createdAt', 'changed'])
@@ -13,10 +18,12 @@ export function sameValue(a: unknown, b: unknown): boolean {
   return a === b
 }
 
+/** When a field got the value that it has. */
 export function fieldTime(entity: Entity, field: string): Time {
   return entity.changed[field] ?? entity.createdAt
 }
 
+/** When anything in the entity was last changed. */
 export function lastChange(entity: Entity): Time {
   return largest(Object.values(entity.changed), entity.createdAt)
 }
@@ -26,6 +33,7 @@ export function largest(values: number[], start = -Infinity): number {
   return values.reduce((a, b) => Math.max(a, b), start)
 }
 
+/** Math.min for any number of values, see largest(). */
 export function smallest(values: number[], start = Infinity): number {
   return values.reduce((a, b) => Math.min(a, b), start)
 }

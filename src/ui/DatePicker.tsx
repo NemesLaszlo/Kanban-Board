@@ -7,8 +7,9 @@ import { CONTROL } from './styles.ts'
 import { PANEL, usePopup } from './usePopup.ts'
 
 const WEEKDAYS = [['Mo', 'Monday'], ['Tu', 'Tuesday'], ['We', 'Wednesday'], ['Th', 'Thursday'], ['Fr', 'Friday'], ['Sa', 'Saturday'], ['Su', 'Sunday']]
-// Of the calendar, with the larger days of a touch screen.
+/** The height of the calendar, with the larger days of a touch screen. */
 const HEIGHT = 390
+/** The first and the last day that can be chosen. */
 const FIRST = '1900-01-01'
 const LAST = '9999-12-31'
 
@@ -19,6 +20,10 @@ interface Props {
   onChange: (value: string | null) => void
 }
 
+/**
+ * A button that opens a calendar. The arrow keys go from day to day, Page Up and Page Down from month to month, and
+ * with Shift from year to year.
+ */
 export function DatePicker({ id, value, onChange }: Props) {
   const panelId = useId()
   // The day that the keys start from. Its month is the one that is shown.
@@ -129,6 +134,7 @@ export function DatePicker({ id, value, onChange }: Props) {
   )
 }
 
+/** The chosen day is filled, today has a border, and the days of other months are gray. */
 function dayLook(date: string, shown: string, value: string | null, today: string): string {
   if (date === value) return 'bg-accent font-medium text-on-accent'
   const color = date.slice(0, 7) === shown.slice(0, 7) ? '' : 'text-muted'

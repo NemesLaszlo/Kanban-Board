@@ -1,3 +1,8 @@
+/**
+ * The numbers of the flow page: how long tasks take, how many get finished, and what is stuck. They come from the moves,
+ * which record when a task entered which column. docs/user-guide.md explains the numbers to the user.
+ */
+
 import { DAY, startOfDay, startOfWeek } from './dates.ts'
 import { smallest } from './entity.ts'
 import type { Board, Id, Stage, Task, Time } from './model.ts'
@@ -14,6 +19,7 @@ export interface TaskFlow {
   stages: { at: Time; stage: Stage }[]
 }
 
+/** The path of every task, archived ones included. */
 export function taskFlows(board: Board): TaskFlow[] {
   const stages: Record<Id, TaskFlow['stages']> = {}
   // The id decides between moves of the same millisecond, so that every copy shows the same numbers.
@@ -47,6 +53,7 @@ export function percentile(values: number[], share: number): number | null {
   return sorted[Math.max(0, Math.ceil(share * sorted.length) - 1)]!
 }
 
+/** Everything that the flow page shows. */
 export interface FlowReport {
   /** Finished in the last 30 days. */
   finished: number
@@ -61,9 +68,11 @@ export interface FlowReport {
   days: { day: Time; waiting: number; active: number; done: number }[]
 }
 
-export const REPORT_WEEKS = 12
-export const REPORT_DAYS = 60
+/** How far back the two charts go. */
+const REPORT_WEEKS = 12
+const REPORT_DAYS = 60
 
+/** Counts everything for the flow page. `now` is a parameter, so that a test can choose the day. */
 export function flowReport(board: Board, now: Time): FlowReport {
   const flows = taskFlows(board)
   const finished = flows.filter((flow) => flow.finishedAt !== null)

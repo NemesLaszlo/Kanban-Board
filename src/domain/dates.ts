@@ -1,3 +1,8 @@
+/**
+ * Times and calendar days. A time is a moment, in milliseconds. A day is a text such as 2026-01-31, which is the same
+ * day everywhere.
+ */
+
 import type { Time } from './model.ts'
 
 export const DAY = 24 * 60 * 60 * 1000

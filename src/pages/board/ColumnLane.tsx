@@ -21,14 +21,17 @@ interface Props {
   isLast: boolean
 }
 
+/** One column: its header with the limit and the menu, its cards, and the field for a new task. */
 export function ColumnLane({ column, view, handleProps, isFirst, isLast }: Props) {
   const { board, apply, now, notify } = useBoard()
   const [dialog, setDialog] = useState<'edit' | 'delete' | null>(null)
+  // 'restored' is a field that opens with a kept draft. It does not take the focus, because nobody asked for it.
   const [adding, setAdding] = useState<'no' | 'yes' | 'restored'>(() => (readDraft(newTaskKey(board.id, column.id)) === null ? 'no' : 'restored'))
   const tasks = view.tasks[column.id]!
   const size = view.sizes[column.id]!
   const overLimit = column.limit !== null && size > column.limit
 
+  // One place to the left is in front of the column before. One to the right is in front of the one after the next.
   const shift = (by: 1 | -1) => apply((current, time) => {
     const columns = columnsOf(current)
     const index = columns.findIndex((other) => other.id === column.id)

@@ -10,6 +10,10 @@ import { Select } from '../../ui/Select.tsx'
 import { useBoard } from './context.ts'
 import { FIELD } from '../../ui/styles.ts'
 
+/**
+ * The comments of a task and the answers to them. Texts that were typed but not sent are kept as drafts, and their form
+ * is open again when the task is opened the next time.
+ */
 export function Comments({ taskId }: { taskId: Id }) {
   const { board, apply, me, notify } = useBoard()
   const threads = threadsOf(board, taskId)
@@ -55,6 +59,7 @@ export function Comments({ taskId }: { taskId: Id }) {
   )
 }
 
+/** Without `onAnswer` there is no such button: an answer cannot be answered. */
 interface CommentViewProps {
   comment: Comment
   onAnswer?: () => void
@@ -64,6 +69,7 @@ interface CommentViewProps {
 
 const LINK = 'text-sm text-muted underline hover:text-ink'
 
+/** One comment. Anyone can change it, because there are no accounts. */
 function CommentView({ comment, onAnswer, onChange, onDelete }: CommentViewProps) {
   const { board, now } = useBoard()
   const [editing, setEditing] = useState(() => readDraft(`${board.id}.edit.${comment.id}`) !== null)
@@ -96,6 +102,7 @@ function CommentView({ comment, onAnswer, onChange, onDelete }: CommentViewProps
   )
 }
 
+/** `initial` is the text of a comment that is being changed. */
 interface CommentFormProps {
   label: string
   action: string
@@ -106,6 +113,7 @@ interface CommentFormProps {
   onCancel?: () => void
 }
 
+/** The form for a new comment, an answer, and a change. Ctrl+Enter sends it. */
 function CommentForm({ label, action, draftKey, initial = '', autoFocus, onSave, onCancel }: CommentFormProps) {
   const { board, me } = useBoard()
   const [text, setText] = useDraft(draftKey, initial)

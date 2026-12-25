@@ -12,6 +12,7 @@ import { nextColor } from './colors.ts'
 const COLORS: SelectOption<LabelColor>[] = LABEL_COLORS.map((color) => (
   { value: color, label: color[0]!.toUpperCase() + color.slice(1), mark: <LabelDot color={color} /> }))
 
+/** Adds, renames, colors and deletes the labels of the board. */
 export function LabelsDialog({ onClose }: { onClose: () => void }) {
   const { board, apply, notify, notice } = useBoard()
   const labels = Object.values(board.labels).sort(byName)

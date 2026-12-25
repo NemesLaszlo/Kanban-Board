@@ -1,3 +1,4 @@
+// The browsers that `npm run test:e2e` uses.
 import { defineConfig, devices } from '@playwright/test'
 
 // The production build, in the same folder as on GitHub Pages: service worker and content security policy included.

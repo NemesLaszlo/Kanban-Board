@@ -1,3 +1,5 @@
+/** The app on a small screen with a finger. Runs only in the two phone projects of playwright.config.ts. */
+
 import { expect, test } from '@playwright/test'
 import { addTasks, card, cards, createBoard, openExample, pick } from './helpers.ts'
 

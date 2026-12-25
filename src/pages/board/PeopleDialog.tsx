@@ -8,6 +8,7 @@ import { Dialog } from '../../ui/Dialog.tsx'
 import { EditableText } from '../../ui/EditableText.tsx'
 import { useBoard } from './context.ts'
 
+/** Adds, renames and removes the people of the board, and asks which of them sits here. */
 export function PeopleDialog({ onClose }: { onClose: () => void }) {
   const { board, apply, me, notify, notice } = useBoard()
   const people = Object.values(board.people).sort(byName)

@@ -1,3 +1,5 @@
+/** What every part of the board page can use without getting it through its parents. BoardPage.tsx fills it. */
+
 import { createContext, useContext, type ReactNode } from 'react'
 import type { Board, Id, Time } from '../../domain/model.ts'
 
@@ -16,6 +18,7 @@ export interface BoardContextValue {
 
 export const BoardContext = createContext<BoardContextValue | null>(null)
 
+/** The open board and the ways to change it. */
 export function useBoard(): BoardContextValue {
   const value = useContext(BoardContext)
   if (!value) throw new Error('useBoard needs a BoardContext around it')

@@ -1,3 +1,5 @@
+/** The everyday work on a board, from the first task to the flow page. */
+
 import { expect, test } from '@playwright/test'
 import { addTasks, card, cards, choose, column, createBoard, moveWithKeyboard, openExample, pick } from './helpers.ts'
 

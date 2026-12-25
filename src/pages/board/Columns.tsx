@@ -8,6 +8,10 @@ import { ColumnDialog } from './ColumnDialog.tsx'
 import { ColumnLane } from './ColumnLane.tsx'
 import { useBoard } from './context.ts'
 
+/**
+ * All columns, and everything that is dragged. The library calls back when something is dropped, for the mouse, a
+ * finger and the keyboard alike.
+ */
 export function Columns({ view }: { view: BoardView }) {
   const { board, apply, me } = useBoard()
   const [adding, setAdding] = useState(false)

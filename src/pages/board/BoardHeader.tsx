@@ -11,11 +11,11 @@ import { Avatar, Button, IconButton, LabelDot } from '../../ui/controls.tsx'
 import { SearchField } from '../../ui/fields.tsx'
 import { MenuItem, Popover } from '../../ui/Popover.tsx'
 import { Select, type SelectOption } from '../../ui/Select.tsx'
+import type { BoardDialog } from './BoardDialogs.tsx'
 import { useBoard } from './context.ts'
 import { BUTTON_STYLES } from '../../ui/styles.ts'
 
-export type BoardDialog = 'people' | 'labels' | 'settings' | 'archive' | 'shortcuts'
-
+/** `shown` and `total` are numbers of tasks. `searchRef` lets the page put the focus into the search field. */
 interface Props {
   filter: Filter
   onFilter: (filter: Filter) => void
@@ -35,6 +35,7 @@ const DUE_OPTIONS: SelectOption<DueFilter>[] = [
   { value: 'week', label: 'Due in 7 days', mark: <CalendarClock size={16} className="text-warning" /> },
 ]
 
+/** The top of the board page: name, people, menu, search and filters. On a phone the filters are behind a button. */
 export function BoardHeader({ filter, onFilter, shown, total, searchRef, onOpen, canUndo, canRedo, onUndo, onRedo }: Props) {
   const { board } = useBoard()
   const [filterOpen, setFilterOpen] = useState(false)

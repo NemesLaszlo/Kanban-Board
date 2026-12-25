@@ -1,8 +1,12 @@
+/** The search and the filters above the board. */
+
 import { daysUntil } from './dates.ts'
 import type { Board, Id, Task, Time } from './model.ts'
 
+/** 'week' is today and the seven days after it. */
 export type DueFilter = 'any' | 'overdue' | 'week'
 
+/** What the user has chosen. Null means that this part shows everything. */
 export interface Filter {
   text: string
   /** A person, or 'none' for tasks that nobody has. */
@@ -13,11 +17,13 @@ export interface Filter {
 
 export const NO_FILTER: Filter = { text: '', personId: null, labelId: null, due: 'any' }
 
+/** Whether the filter can hide anything. */
 export function isActive(filter: Filter): boolean {
   return filter.text.trim() !== '' || filter.personId !== null || filter.labelId !== null || filter.due !== 'any'
 }
 
-export function isOverdue(board: Board, task: Task, now: Time): boolean {
+/** A finished task is never overdue. */
+function isOverdue(board: Board, task: Task, now: Time): boolean {
   return task.due !== null && board.columns[task.columnId]?.stage !== 'done' && daysUntil(task.due, now) < 0
 }
 
