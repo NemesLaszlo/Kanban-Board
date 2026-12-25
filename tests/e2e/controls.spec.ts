@@ -37,6 +37,23 @@ test('a list works with the keyboard alone', async ({ page }) => {
   await expect(options).toHaveCount(0)
 })
 
+test('Escape right after a choice is for the dialog, not for the closed list', async ({ page }) => {
+  await openExample(page)
+  await card(page, 'Size table').click()
+  const list = page.getByRole('dialog').getByRole('combobox', { name: 'Column' })
+  await list.click()
+  await expect(page.getByRole('option', { name: 'Ready' })).toBeVisible()
+  // Both in one go, faster than any person: the browser has not reported yet that the list is closed.
+  const swallowed = await list.evaluate(async (button) => {
+    const options = [...document.querySelectorAll<HTMLElement>('[role=option]')]
+    options.find((option) => option.textContent === 'Ready')!.click()
+    await Promise.resolve()
+    return !button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+  })
+  expect(swallowed).toBe(false)
+  await expect(list).toHaveText('Ready')
+})
+
 test('a click on the field or next to the list closes only the list', async ({ page }) => {
   await openExample(page)
   await card(page, 'Size table').click()
