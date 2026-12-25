@@ -48,7 +48,7 @@ time. The app reminds you when the last backup is older than two weeks.
 
 ## Run it yourself
 
-You need [Node.js](https://nodejs.org/) 22.13 or newer.
+You need [Node.js](https://nodejs.org/) 26 or newer.
 
 ```bash
 git clone https://github.com/NemesLaszlo/Kanban-Board.git
