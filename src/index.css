@@ -95,6 +95,9 @@
   summary,
   label:has(input[type='checkbox'], input[type='radio'], input[type='file']) {
     cursor: pointer;
+    /* A slow tap on an iPhone would select the text instead. */
+    -webkit-user-select: none;
+    user-select: none;
   }
   button:disabled {
     cursor: default;
