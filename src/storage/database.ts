@@ -1,6 +1,6 @@
 /**
- * The boards in IndexedDB. One record holds a whole board. Every write merges with what is stored, so that two tabs
- * never overwrite each other, and then tells the other tabs.
+ * The boards in IndexedDB. One record holds a whole board. A save merges with what is stored, so that changes from two
+ * tabs both stay, and for the same field the later one wins. Every write tells the other tabs.
  */
 
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
@@ -103,7 +103,9 @@ function announce(id: Id): void {
   channel?.postMessage(id)
 }
 
-/** Calls the listener with the id of a board that another tab has written. Returns a function that ends this. */
+/**
+ * Calls the listener with the id of a board that another tab has written or deleted. Returns a function that ends this.
+ */
 export function onOtherTabChange(listener: (id: Id) => void): () => void {
   listeners.add(listener)
   return () => listeners.delete(listener)

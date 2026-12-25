@@ -3,6 +3,7 @@ import { knownFilter, NO_FILTER } from '../../domain/filter.ts'
 import type { Board, Id } from '../../domain/model.ts'
 import { useNow, useShortcuts, useTitle } from '../../lib/hooks.ts'
 import { closeTask, navigate, paths } from '../../lib/router.ts'
+import { beforeUpdate } from '../../lib/updates.ts'
 import type { BoardSession, SessionState } from '../../storage/session.ts'
 import { useMe } from '../../storage/settings.ts'
 import { useSession } from '../../storage/useSession.ts'
@@ -35,6 +36,7 @@ function OpenBoard({ board, state, session, taskId }: { board: Board; state: Ses
   const { saveFailed, canUndo, canRedo } = state
   const { message, notify, apply, undo, redo } = useChanges(session)
   const now = useNow()
+  useEffect(() => beforeUpdate(session.whenSaved), [session])
   // The person can be deleted, here or in another tab.
   const storedMe = useMe(board.id)
   const me = storedMe && board.people[storedMe] ? storedMe : null
@@ -50,7 +52,7 @@ function OpenBoard({ board, state, session, taskId }: { board: Board; state: Ses
   const task = taskId ? board.tasks[taskId] : undefined
   useFocusAfterTask(taskId, task?.columnId)
 
-  // ShortcutsDialog lists them for the user.
+  // ShortcutsDialog lists them for the user, except Ctrl+Y.
   useShortcuts([
     { key: 'n', run: () => view.columns[0] && startNewTask(view.columns[0].id) },
     { key: '/', run: () => search.current?.focus() },

@@ -71,8 +71,8 @@ not available, name opus for the run and record that the second opinion was lost
 
 ### Code and comments
 
-- TypeScript without semicolons, single quotes, two spaces, lines up to about 120 characters. Look at the files next to
-  yours and write the same way.
+- TypeScript without semicolons, single quotes, two spaces, lines up to about 120 characters, longer only for a row of
+  classes or props. Look at the files next to yours and write the same way.
 - A file says at its top, or at the one thing it exports, what it is for. Someone who opens it for the first time should
   know after that whether they are in the right place.
 - An exported function gets a comment when its name does not say everything: what null means, what is left out, what it

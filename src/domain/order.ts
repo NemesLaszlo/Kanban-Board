@@ -5,7 +5,7 @@
 
 import type { Entity, Id } from './model.ts'
 
-/** What can be put in order. */
+/** An entity with a place among others. */
 interface Ordered extends Entity {
   order: number
 }

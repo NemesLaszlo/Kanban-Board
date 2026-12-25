@@ -123,7 +123,7 @@ export function copyBoard(board: Board, note: string, now: Time): Board {
   return { ...board, id: newId(), info: { ...board.info, id: newId(), name, createdAt: now, changed: {} } }
 }
 
-/** The name with only letters and numbers, and with the day. */
+/** The name in lowercase letters and numbers with hyphens between, at most 60 characters, and the day. */
 export function fileName(name: string, now: Time, extension: string): string {
   const slug = name.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '')
   return `${slug.slice(0, 60) || 'board'}-${dayOf(now)}.${extension}`

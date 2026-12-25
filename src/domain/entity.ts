@@ -1,6 +1,6 @@
 /**
- * The fields of an entity and the times of their changes. Everything that is saved, merged or undone goes through these
- * functions.
+ * The fields of an entity and the times of their changes. Operations change fields only through patch(), and the merge
+ * and undo read the times with the other functions here.
  */
 
 import type { Entity, Time } from './model.ts'
@@ -18,7 +18,7 @@ export function sameValue(a: unknown, b: unknown): boolean {
   return a === b
 }
 
-/** When a field got the value that it has. */
+/** The time that counts for a field in a merge: its last change, or the creation. */
 export function fieldTime(entity: Entity, field: string): Time {
   return entity.changed[field] ?? entity.createdAt
 }

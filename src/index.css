@@ -5,7 +5,7 @@
 @import 'tailwindcss';
 
 /* canvas: behind everything. column: a column. surface: cards, dialogs, fields. ink, muted: text. line, field: borders.
-   accent: what is chosen. The chart colors are chosen to stay apart with color blindness. */
+   accent: the main button, links, the focus and what is chosen. */
 :root {
   color-scheme: light;
   --canvas: #f4f4f2;

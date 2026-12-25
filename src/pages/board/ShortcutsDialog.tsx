@@ -16,7 +16,7 @@ const SHORTCUTS: [keys: string[], action: string][] = [
   [['?'], 'This list'],
 ]
 
-/** The list of all keyboard shortcuts. */
+/** The keyboard shortcuts of the board page, as a list for the user. */
 export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog title="Keyboard shortcuts" onClose={onClose}>

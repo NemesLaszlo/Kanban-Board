@@ -54,7 +54,7 @@ interface Option {
   name: string
 }
 
-/** `mark` draws an option in the panel, `chosen` one that is on the task. */
+/** `mark` draws what stands before the name in the panel, `chosen` an entry that is on the task. */
 function Picker<O extends Option>({ title, options, selected, onChange, mark, chosen, newLabel, maxLength, onCreate }: PickerProps & {
   title: string
   options: O[]

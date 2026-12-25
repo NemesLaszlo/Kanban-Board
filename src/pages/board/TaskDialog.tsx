@@ -92,7 +92,7 @@ export function TaskDialog({ task, onClose }: { task: Task; onClose: () => void 
   )
 }
 
-/** Shows the text with its links. A click on Edit turns it into a field. */
+/** Shows the text with its links. Edit turns it into a field. Without a text it is a field at once. */
 function Description({ text, onSave }: { text: string; onSave: (text: string) => void }) {
   const [editing, setEditing] = useState(false)
   return (

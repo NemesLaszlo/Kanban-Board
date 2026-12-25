@@ -30,6 +30,7 @@ export class BoardSession {
   #redo: Step[] = []
   #saving = false
   #unsaved = false
+  #waiting: (() => void)[] = []
   #stopListening = () => {}
 
   constructor(id: Id) {
@@ -89,6 +90,12 @@ export class BoardSession {
     void this.#save()
   }
 
+  /** Waits for a save that is running. False when the last change is not stored, so the page must not be closed. */
+  whenSaved = async (): Promise<boolean> => {
+    if (this.#saving) await new Promise<void>((resolve) => this.#waiting.push(resolve))
+    return !this.#state.saveFailed
+  }
+
   /** Shows a new board and saves it. */
   #show(board: Board): void {
     this.#set({ board })
@@ -102,7 +109,10 @@ export class BoardSession {
     for (const listener of this.#listeners) listener()
   }
 
-  /** Reads the board, at first and when another tab has changed it. What is not saved yet is merged in. */
+  /**
+   * Reads the board, at first and when another tab has changed it. What is not saved yet is merged in, unless the board
+   * was deleted.
+   */
   async #load(): Promise<void> {
     try {
       const stored = await loadBoard(this.id)
@@ -129,6 +139,7 @@ export class BoardSession {
       this.#set({ saveFailed: true })
     } finally {
       this.#saving = false
+      for (const resolve of this.#waiting.splice(0)) resolve()
     }
   }
 }

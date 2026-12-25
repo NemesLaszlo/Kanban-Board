@@ -1,5 +1,3 @@
-import { useSyncExternalStore } from 'react'
-
 /**
  * Brings people the newest version of the app.
  *
@@ -9,6 +7,8 @@ import { useSyncExternalStore } from 'react'
  * - by itself when a page opens, because nobody has started to work there yet;
  * - in a page that is already open, only when the user agrees (src/ui/UpdateNotice.tsx).
  */
+
+import { useSyncExternalStore } from 'react'
 
 const HOUR = 60 * 60_000
 
@@ -21,11 +21,30 @@ function offer(next: (() => void) | null): void {
   for (const listener of listeners) listener()
 }
 
+type Guard = () => Promise<boolean>
+const guards = new Set<Guard>()
+
+/**
+ * Asks the guard before a reload that the user wants. There is none when it answers false. Returns a function that ends
+ * this.
+ */
+export function beforeUpdate(guard: Guard): () => void {
+  guards.add(guard)
+  return () => guards.delete(guard)
+}
+
+/** Whether everything is saved, so that a reload loses nothing. */
+async function allSaved(): Promise<boolean> {
+  // A field saves when the focus leaves it. On a phone, a tap on a button does not take the focus away.
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+  return (await Promise.all([...guards].map((guard) => guard()))).every(Boolean)
+}
+
 /** Installs the service worker and looks for new versions from then on. Called once, when the app starts. */
 export function watchForUpdates(): void {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
   const { serviceWorker } = navigator
-  // The first worker of a new visitor just takes over. Only a change from one worker to the next is an update.
+  // On the first visit there is no worker, and the first one just takes over. Only a change from one to the next is an update.
   let hasWorker = serviceWorker.controller !== null
   let reloadHere = false
 
@@ -35,21 +54,33 @@ export function watchForUpdates(): void {
       reloadHere = false
     } else if (reloadHere) window.location.reload()
     // Another tab has started the new version. A reload here could interrupt someone, so this tab asks.
-    else offer(() => window.location.reload())
+    else offer(async () => {
+      if (await allSaved()) window.location.reload()
+    })
   })
 
   serviceWorker.register('./sw.js').then((registration) => {
+    // After a hard reload, the page is not connected to the worker that is there.
+    hasWorker ||= registration.active !== null
     // The worker is looked up again on each call: a still newer one can have taken its place since the offer.
     const activate = () => {
       reloadHere = true
       registration.waiting?.postMessage('activate')
     }
     const onStateChange = () => {
-      if (hasWorker && registration.waiting) offer(activate)
+      if (hasWorker && registration.waiting) offer(async () => {
+        if (await allSaved()) activate()
+      })
     }
     const follow = () => registration.installing?.addEventListener('statechange', onStateChange)
 
-    if (registration.waiting) activate()
+    if (registration.waiting) {
+      activate()
+      // It can take a while on a slow network. Someone who has begun to work by then is asked, like in any open page.
+      for (const name of ['pointerdown', 'keydown']) {
+        window.addEventListener(name, () => { reloadHere = false }, { capture: true, once: true })
+      }
+    }
     follow()
     registration.addEventListener('updatefound', follow)
 
@@ -70,7 +101,7 @@ export function postponeUpdate(): void {
   offer(null)
 }
 
-/** Starts the new version, or null when there is none to start. */
+/** Starts the new version. Null when there is nothing to offer: no new version, or the user chose Later. */
 export function useUpdate(): (() => void) | null {
   return useSyncExternalStore((listener) => {
     listeners.add(listener)

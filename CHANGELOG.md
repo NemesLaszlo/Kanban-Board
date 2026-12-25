@@ -14,7 +14,8 @@ The app was written again from scratch. The boards of the old version are not ca
 - Search and filters, undo and redo, an archive, backups, and an export for spreadsheets.
 - Works offline, on phones, with the keyboard, and in light and dark.
 - Lists, the calendar, checkboxes and hints are drawn by the app, so they look the same in every browser.
-- A new version starts by itself when the app is opened. A tab that stays open finds it too, and asks before it reloads.
+- A new version that the browser has already loaded starts by itself when the app is opened. An open tab finds new
+  versions too, and asks before it reloads.
 
 ## 2022-12-23
 

@@ -5,7 +5,7 @@ import { useWidth } from '../../lib/hooks.ts'
 import { ticks } from './axis.ts'
 import { ChartTable, Tooltip } from './parts.tsx'
 
-/** The size of the drawing, in pixels. The margins hold the numbers and the dates. */
+/** The height of the drawing, in pixels. The width is that of its box. The margins hold the numbers and the dates. */
 const HEIGHT = 250
 const MARGIN = { top: 8, right: 0, bottom: 24, left: 30 }
 

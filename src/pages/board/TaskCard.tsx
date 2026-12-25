@@ -83,7 +83,7 @@ function Priority({ priority }: { priority: Task['priority'] }) {
     : <span className="inline-flex items-center gap-0.5"><ArrowDown size={14} aria-hidden /> Low</span>
 }
 
-/** Red when it is over, yellow from two days before. */
+/** Red when it is over, yellow from two days before. A finished task has neither. */
 function Due({ due, finished, now }: { due: string; finished: boolean; now: Time }) {
   const days = daysUntil(due, now)
   const late = !finished && days < 0

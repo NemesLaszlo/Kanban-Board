@@ -1,8 +1,8 @@
+/** Where the focus goes on the board page. Without this, people who work with the keyboard would lose their place. */
+
 import { useEffect, useRef } from 'react'
 import type { Id } from '../../domain/model.ts'
 import { newTaskElementId } from './cards.ts'
-
-/** Where the focus goes on the board page. Without this, people who work with the keyboard would lose their place. */
 
 /** Opens the field for a new task in a column, or goes to it when it is open. */
 export function startNewTask(columnId: Id): void {

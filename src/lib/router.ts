@@ -17,7 +17,7 @@ export type Route =
 /** Keeps out names such as "constructor", which every object has and which would look like a task. */
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
 
-/** An address that means nothing leads to the boards. */
+/** An address that means nothing leads to the boards, and an unknown end after a board leads to that board. */
 function parseRoute(hash: string): Route {
   const [root, boardId, page, taskId] = hash.replace(/^#?\/?/, '').split('/')
   if (root !== 'board' || !boardId) return { page: 'boards' }

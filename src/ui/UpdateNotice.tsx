@@ -11,7 +11,16 @@ export function UpdateNotice() {
   return (
     <div role="status" className="fixed right-4 bottom-4 left-4 z-20 flex items-center gap-3 rounded-md border border-line bg-surface p-3 shadow-lg sm:left-auto">
       <p className="flex-1 text-sm">A new version is ready.</p>
-      <Button onClick={postponeUpdate} look="quiet">Later</Button>
+      <Button
+        look="quiet"
+        onClick={(event) => {
+          // This button goes away. In a dialog, the focus has to stay inside.
+          event.currentTarget.closest('dialog')?.focus()
+          postponeUpdate()
+        }}
+      >
+        Later
+      </Button>
       <Button onClick={start} look="primary">Reload</Button>
     </div>
   )

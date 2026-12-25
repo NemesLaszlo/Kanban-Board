@@ -1,4 +1,7 @@
-/** Steps that the browser tests share. They find things the way a user does: by their name on the page. */
+/**
+ * Steps that the browser tests share. They find things by their name on the page, as a user does, and cards by a test
+ * id.
+ */
 
 import { expect, type Locator, type Page } from '@playwright/test'
 

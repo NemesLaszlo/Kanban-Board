@@ -9,7 +9,7 @@ export const BUTTON_STYLES = {
   danger: `${BUTTON} border border-danger text-danger hover:bg-danger/8`,
 }
 
-/** A field for text. */
+/** The look of an input or a textarea. */
 export const FIELD = 'w-full rounded-md border border-field bg-surface px-2.5 py-1.5 text-ink not-aria-invalid:hover:border-ink'
 
 /** A button that looks like a field and opens a list or a calendar. */

@@ -1,4 +1,4 @@
-/** Nothing that someone typed gets lost, whatever closes the field. */
+/** Typed text is kept, whatever closes the field. Focus, the back button and messages are right after an edit. */
 
 import { expect, test } from '@playwright/test'
 import { addTasks, card, cards, choose, column, createBoard, openExample, pick } from './helpers.ts'

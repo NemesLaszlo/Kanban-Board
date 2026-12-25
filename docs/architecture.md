@@ -76,8 +76,8 @@ comes back to an open tab, and once an hour. What happens then depends on the pa
 
 - **A page that opens** starts a new version that is already loaded. Nobody has begun to work there yet.
 - **A page that is open** shows *A new version is ready* and waits for a click on *Reload*. The message is also in open
-  dialogs. Only the tab with the click reloads. The others offer it too, because someone may be in the middle of a sentence
-  there.
+  dialogs. The field with the focus is saved first, and there is no reload when a save has failed. Only the tab with the
+  click reloads. The others offer it too, because someone may be in the middle of a sentence there.
 
 ## Security
 

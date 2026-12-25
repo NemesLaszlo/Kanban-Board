@@ -21,8 +21,8 @@ interface Props {
 }
 
 /**
- * A button that opens a calendar. The arrow keys go from day to day, Page Up and Page Down from month to month, and
- * with Shift from year to year.
+ * A button that opens a calendar. Left and right go a day, up and down a week, Home and End to the ends of the week,
+ * Page Up and Page Down a month, and with Shift a year.
  */
 export function DatePicker({ id, value, onChange }: Props) {
   const panelId = useId()
@@ -134,7 +134,7 @@ export function DatePicker({ id, value, onChange }: Props) {
   )
 }
 
-/** The chosen day is filled, today has a border, and the days of other months are gray. */
+/** The chosen day is filled. Otherwise today has a border, and the days of other months are gray. */
 function dayLook(date: string, shown: string, value: string | null, today: string): string {
   if (date === value) return 'bg-accent font-medium text-on-accent'
   const color = date.slice(0, 7) === shown.slice(0, 7) ? '' : 'text-muted'

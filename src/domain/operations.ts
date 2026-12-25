@@ -46,7 +46,7 @@ function remove(board: Board, name: CollectionName, id: Id, now: Time): Board {
   })
 }
 
-/** The start of a new entity. */
+/** The id and the creation time of a new entity. Nothing in it has changed yet. */
 function created(now: Time, id: Id = newId()): Entity {
   return { id, createdAt: now, changed: {} }
 }
@@ -72,7 +72,7 @@ export function checklistOf(board: Board, taskId: Id): ChecklistItem[] {
   return Object.values(board.checklist).filter((item) => item.taskId === taskId).sort(byOrder)
 }
 
-/** For lists of people and labels. The id decides between equal names, so that every copy shows the same order. */
+/** For lists of people and labels. The id decides between equal names, so that they never change places. */
 export function byName(a: { name: string; id: Id }, b: { name: string; id: Id }): number {
   return a.name.localeCompare(b.name) || (a.id < b.id ? -1 : 1)
 }
@@ -175,7 +175,10 @@ export function deleteTask(board: Board, id: Id, now: Time): Board {
   return remove(board, 'tasks', id, now)
 }
 
-/** Takes tasks off the board. They keep their column and still count on the flow page. */
+/**
+ * Takes tasks off the board. They keep their column. A finished one still counts on the flow page, an unfinished one no
+ * longer does.
+ */
 export function archiveTasks(board: Board, ids: Id[], now: Time): Board {
   return ids.reduce((next, id) => changeTask(next, id, { archivedAt: now }, now), board)
 }

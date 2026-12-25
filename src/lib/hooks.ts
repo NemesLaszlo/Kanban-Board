@@ -13,7 +13,7 @@ export function useNow(): Time {
   return now
 }
 
-/** Sets the title of the browser tab. */
+/** Sets the title of the browser tab: this text, then the name of the app. */
 export function useTitle(title: string): void {
   useEffect(() => {
     document.title = title ? `${title} · Kanban Board` : 'Kanban Board'

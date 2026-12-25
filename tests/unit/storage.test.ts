@@ -170,10 +170,18 @@ describe('a session', () => {
     await vi.waitFor(() => expect(state().status).toBe('missing'))
   })
 
+  it('knows when everything is stored, so that a reload loses nothing', async () => {
+    expect(await session.whenSaved()).toBe(true)
+    session.apply((b) => withTask(b, 'A')[0])
+    expect(await session.whenSaved()).toBe(true)
+    expect(titles((await loadBoard(base.id))!, 0)).toEqual(['A'])
+  })
+
   it('says so when a change could not be saved, and tries again when asked', async () => {
     const refuse = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(() => { throw new DOMException('full', 'QuotaExceededError') })
     session.apply((b) => withTask(b, 'A')[0])
-    await vi.waitFor(() => expect(state().saveFailed).toBe(true))
+    expect(await session.whenSaved()).toBe(false)
+    expect(state().saveFailed).toBe(true)
     refuse.mockRestore()
     session.retrySave()
     await vi.waitFor(() => expect(state().saveFailed).toBe(false))

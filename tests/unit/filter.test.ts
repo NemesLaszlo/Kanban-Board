@@ -21,7 +21,7 @@ describe('the filter', () => {
     expect(shows({ text: '  ' })).toBe(true)
   })
 
-  it.each<[Partial<Filter>]>([[{ text: 'a' }], [{ personId: 'none' }], [{ labelId: newId() }], [{ due: 'week' }]])('is active with %j', (filter) => {
+  it.each<[Partial<Filter>]>([[{ text: 'a' }], [{ personId: 'none' }], [{ labelId: 'some-label' }], [{ due: 'week' }]])('is active with %j', (filter) => {
     expect(isActive({ ...NO_FILTER, ...filter })).toBe(true)
   })
 

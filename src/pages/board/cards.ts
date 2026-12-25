@@ -24,7 +24,7 @@ export interface BoardView {
   total: number
 }
 
-/** One object for all cards without counts, so that such a card is not drawn again. */
+/** One object for all cards without counts: with a new one each time, such a card would always be drawn again. */
 export const NO_COUNTS: CardCounts = { items: 0, itemsDone: 0, comments: 0 }
 
 /** Works out what to show. Done again only when the board, the filter or the minute changes. */

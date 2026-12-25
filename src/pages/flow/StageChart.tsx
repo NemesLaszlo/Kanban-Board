@@ -12,7 +12,7 @@ const STAGES: { stage: Stage; name: string; color: string }[] = [
   { stage: 'active', name: 'In progress', color: 'var(--chart-active)' },
   { stage: 'waiting', name: 'Waiting', color: 'var(--chart-waiting)' },
 ]
-/** The size of the drawing, in pixels. The margins hold the numbers and the dates. */
+/** The height of the drawing, in pixels. The width is that of its box. The margins hold the numbers and the dates. */
 const HEIGHT = 230
 const MARGIN = { top: 8, right: 6, bottom: 24, left: 30 }
 

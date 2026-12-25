@@ -8,8 +8,8 @@ import { useBoard } from './context.ts'
 import { Select } from '../../ui/Select.tsx'
 
 /**
- * Asks where the tasks of a column should go before it is deleted. There is always another column: the last one cannot
- * be deleted.
+ * Asks where the tasks of a column should go before it is deleted. A board always keeps one column: when another tab
+ * has deleted all the others, this shows nothing.
  */
 export function DeleteColumnDialog({ column, onClose }: { column: Column; onClose: () => void }) {
   const { board, apply, me, notify } = useBoard()

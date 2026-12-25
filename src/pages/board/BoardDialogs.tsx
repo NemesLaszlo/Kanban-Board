@@ -14,6 +14,7 @@ const DIALOGS = {
 }
 export type BoardDialog = keyof typeof DIALOGS
 
+/** The dialog with this name. */
 export function OpenDialog({ name, onClose }: { name: BoardDialog; onClose: () => void }) {
   const Dialog = DIALOGS[name]
   return <Dialog onClose={onClose} />

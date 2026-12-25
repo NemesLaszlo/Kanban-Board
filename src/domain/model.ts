@@ -82,7 +82,7 @@ interface Move extends Entity {
 export const LABEL_COLORS = ['blue', 'orange', 'aqua', 'yellow', 'pink', 'green', 'violet', 'red'] as const
 export type LabelColor = (typeof LABEL_COLORS)[number]
 
-/** Every kind of entity by id. They refer to each other only by id, which keeps a merge simple. */
+/** The entities of a board, each kind by id. They refer to each other only by id, which keeps a merge simple. */
 export interface Collections {
   columns: Record<Id, Column>
   tasks: Record<Id, Task>

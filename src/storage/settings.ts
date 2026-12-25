@@ -28,7 +28,10 @@ function stored(): string | null {
   }
 }
 
-/** Reads stored settings. What is missing or damaged gets its default, so that a broken value cannot stop the app. */
+/**
+ * Reads stored settings. A missing or wrong value gets its default, so that a broken one cannot stop the app. The ids
+ * in `me` are not checked: BoardPage looks whether that person exists.
+ */
 export function parseSettings(text: string | null): Settings {
   try {
     const { theme, me, lastBackup } = JSON.parse(text ?? '{}') as Partial<Settings>

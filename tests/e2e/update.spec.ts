@@ -39,10 +39,16 @@ const test = base.extend<{ site: Site }>({
 })
 
 const html = (page: Page) => page.locator('html')
-/** What the browser reports when someone comes back to a tab. */
-const comeBack = (page: Page) => page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')) })
 
-/** Opens the example, and waits until the page is answered by the service worker. */
+/** Comes back to a tab, as far as the page can tell, until it offers the new version. A page that just opened may not listen yet. */
+async function comeBack(page: Page): Promise<void> {
+  await expect(async () => {
+    await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')) })
+    await expect(page.getByText('A new version is ready.').first()).toBeVisible({ timeout: 2000 })
+  }).toPass()
+}
+
+/** Opens the example, and waits until the service worker has taken over the page. */
 async function openInstalled(page: Page, site: Site): Promise<void> {
   await openExample(page, site.url)
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null)
@@ -65,13 +71,16 @@ test('an open tab finds a new version, offers it over an open task, and keeps wh
   // The first visit of this browser: such a tab has to hear about a new version as well.
   await openInstalled(page, site)
   await card(page, 'Size table').click()
-  const dialog = page.getByRole('dialog', { name: 'Size table' })
+  const dialog = page.getByRole('dialog')
   await dialog.getByRole('textbox', { name: 'New comment' }).fill('Half a sentence')
+  await dialog.getByRole('textbox', { name: 'Title' }).fill('Sizes of all shoes')
 
   await site.publish()
   await comeBack(page)
-  await dialog.getByRole('button', { name: 'Reload' }).click()
+  // The field for the title still has the focus, as after a tap on an iPhone.
+  await dialog.getByRole('button', { name: 'Reload' }).dispatchEvent('click')
   await expect(html(page)).toHaveAttribute('data-version', '2')
+  await expect(dialog.getByRole('textbox', { name: 'Title' })).toHaveValue('Sizes of all shoes')
   await expect(dialog.getByRole('textbox', { name: 'New comment' })).toHaveValue('Half a sentence')
 })
 
@@ -86,6 +95,10 @@ test('a tab is not reloaded because another one was', async ({ page, context, si
 
   await expect(page.getByText('A new version is ready.')).toBeVisible()
   await expect(html(page)).not.toHaveAttribute('data-version')
-  await page.getByRole('button', { name: 'Later' }).click()
+
+  // The button goes away, and the focus stays in the dialog that it was in.
+  await card(page, 'Size table').click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Later' }).click()
+  await expect(page.getByRole('dialog')).toBeFocused()
   await expect(page.getByText('A new version is ready.')).toHaveCount(0)
 })
