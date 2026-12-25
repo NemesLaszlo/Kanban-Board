@@ -39,6 +39,8 @@ export function Dialog({ title, onClose, children, wide = false, heading }: Dial
         onClose()
       }}
       onMouseDown={(event) => {
+        // This press closes the open list or calendar.
+        if (event.currentTarget.querySelector(':popover-open')) return
         // The backdrop belongs to the dialog, and so do its scrollbar and its empty parts. Only the backdrop is outside.
         const box = event.currentTarget.getBoundingClientRect()
         const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom

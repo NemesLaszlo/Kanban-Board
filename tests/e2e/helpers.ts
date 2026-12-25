@@ -37,6 +37,12 @@ export async function addTasks(page: Page, columnName: string, ...titles: string
   await field.press('Escape')
 }
 
+/** Chooses from a list, as someone with a mouse does. */
+export async function pick(scope: Page | Locator, list: string, option: string): Promise<void> {
+  await scope.getByRole('combobox', { name: list, exact: true }).click()
+  await scope.getByRole('option', { name: option, exact: true }).click()
+}
+
 /** The board menu, or that of a column. */
 export async function choose(page: Page, menu: string, item: string): Promise<void> {
   await page.getByRole('button', { name: menu }).click()

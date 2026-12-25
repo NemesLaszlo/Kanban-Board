@@ -19,7 +19,7 @@ export function Checklist({ taskId }: { taskId: Id }) {
         {items.map((item) => (
           <li key={item.id} className="flex items-center gap-2">
             <input
-              type="checkbox" checked={item.done} aria-label={item.text} className="size-4 shrink-0 accent-accent"
+              type="checkbox" checked={item.done} aria-label={item.text}
               onChange={(event) => apply((current, now) => changeChecklistItem(current, item.id, { done: event.target.checked }, now))}
             />
             <EditableText

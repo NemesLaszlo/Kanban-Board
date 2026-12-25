@@ -5,8 +5,12 @@ import { AddForm } from '../../ui/AddForm.tsx'
 import { IconButton, LabelDot } from '../../ui/controls.tsx'
 import { Dialog } from '../../ui/Dialog.tsx'
 import { EditableText } from '../../ui/EditableText.tsx'
+import { Select, type SelectOption } from '../../ui/Select.tsx'
 import { useBoard } from './context.ts'
 import { nextColor } from './colors.ts'
+
+const COLORS: SelectOption<LabelColor>[] = LABEL_COLORS.map((color) => (
+  { value: color, label: color[0]!.toUpperCase() + color.slice(1), mark: <LabelDot color={color} /> }))
 
 export function LabelsDialog({ onClose }: { onClose: () => void }) {
   const { board, apply, notify, notice } = useBoard()
@@ -16,17 +20,14 @@ export function LabelsDialog({ onClose }: { onClose: () => void }) {
       <ul className="mb-3 space-y-2">
         {labels.map((label) => (
           <li key={label.id} className="flex items-center gap-2">
-            <LabelDot color={label.color} />
             <EditableText
               label={`Name of ${label.name}`} value={label.name} required maxLength={50} className="min-w-0"
               onSave={(name) => apply((current, now) => changeLabel(current, label.id, { name }, now))}
             />
-            <select
-              aria-label={`Colour of ${label.name}`} value={label.color} className="rounded-md border border-field bg-surface px-2 py-1.5"
-              onChange={(event) => apply((current, now) => changeLabel(current, label.id, { color: event.target.value as LabelColor }, now))}
-            >
-              {LABEL_COLORS.map((color) => <option key={color}>{color}</option>)}
-            </select>
+            <Select
+              label={`Color of ${label.name}`} className="w-32 shrink-0" value={label.color} options={COLORS}
+              onChange={(color) => apply((current, now) => changeLabel(current, label.id, { color }, now))}
+            />
             <IconButton
               icon={Trash2} label={`Delete ${label.name}`}
               onClick={() => {

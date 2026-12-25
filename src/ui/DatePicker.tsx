@@ -1,0 +1,128 @@
+import { useEffect, useId, useState, type KeyboardEvent } from 'react'
+import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react'
+import { addDays, addMonths, dayOf, monthOf, weekdayOf } from '../domain/dates.ts'
+import { formatFullDay, formatLongDay, formatMonth } from '../lib/format.ts'
+import { Button, IconButton } from './controls.tsx'
+import { CONTROL } from './styles.ts'
+import { PANEL, usePopup } from './usePopup.ts'
+
+const WEEKDAYS = [['Mo', 'Monday'], ['Tu', 'Tuesday'], ['We', 'Wednesday'], ['Th', 'Thursday'], ['Fr', 'Friday'], ['Sa', 'Saturday'], ['Su', 'Sunday']]
+// Of the calendar, with the larger days of a touch screen.
+const HEIGHT = 390
+const FIRST = '1900-01-01'
+const LAST = '9999-12-31'
+
+interface Props {
+  id?: string
+  /** YYYY-MM-DD */
+  value: string | null
+  onChange: (value: string | null) => void
+}
+
+export function DatePicker({ id, value, onChange }: Props) {
+  const panelId = useId()
+  // The day that the keys start from. Its month is the one that is shown.
+  const [day, setDay] = useState(value ?? FIRST)
+  const [today, setToday] = useState(FIRST)
+  // The arrows next to the month keep the focus, the keys take it to the day.
+  const [focusDay, setFocusDay] = useState(false)
+  const { button, panel, open, shown, hide, panelProps } = usePopup(() => {
+    const now = dayOf(Date.now())
+    setToday(now)
+    setDay(value ?? now)
+    setFocusDay(true)
+  }, HEIGHT)
+
+  useEffect(() => {
+    if (shown && focusDay) panel.current?.querySelector<HTMLElement>(`[data-day="${day}"]`)?.focus({ preventScroll: true })
+  }, [shown, focusDay, day, panel])
+
+  const close = () => {
+    hide()
+    button.current?.focus()
+  }
+  const choose = (chosen: string | null) => {
+    close()
+    if (chosen !== value) onChange(chosen)
+  }
+  const go = (to: string, focus: boolean) => {
+    if (to < FIRST || to > LAST || to.length !== 10) return
+    setFocusDay(focus)
+    setDay(to)
+  }
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') {
+      // Only the calendar closes, not the dialog around it.
+      event.preventDefault()
+      event.stopPropagation()
+      return close()
+    }
+    if (!(event.target as HTMLElement).dataset.day) return
+    const weekday = weekdayOf(day)
+    const to = {
+      ArrowLeft: () => addDays(day, -1), ArrowRight: () => addDays(day, 1), ArrowUp: () => addDays(day, -7), ArrowDown: () => addDays(day, 7),
+      Home: () => addDays(day, -weekday), End: () => addDays(day, 6 - weekday),
+      PageUp: () => addMonths(day, event.shiftKey ? -12 : -1), PageDown: () => addMonths(day, event.shiftKey ? 12 : 1),
+    }[event.key]
+    if (!to) return
+    event.preventDefault()
+    go(to(), true)
+  }
+
+  return (
+    <>
+      <button
+        ref={button} id={id} type="button" popoverTarget={panelId} aria-haspopup="dialog" aria-expanded={open}
+        className={`${CONTROL} w-full border-field bg-surface hover:border-ink`}
+      >
+        <Calendar size={16} aria-hidden className="shrink-0 text-muted" />
+        <span className={`min-w-0 flex-1 truncate ${value ? '' : 'text-muted'}`}>{value ? formatFullDay(value) : 'No date'}</span>
+      </button>
+      <div ref={panel} id={panelId} role="dialog" aria-label="Choose a date" onKeyDown={onKeyDown} {...panelProps} className={PANEL}>
+        {open && (
+          <div className="w-fit p-1.5">
+            <div className="mb-1 flex items-center justify-between">
+              <IconButton icon={ChevronLeft} label="Previous month" onClick={() => go(addMonths(day, -1), false)} />
+              <p aria-live="polite" className="font-medium">{formatMonth(day)}</p>
+              <IconButton icon={ChevronRight} label="Next month" onClick={() => go(addMonths(day, 1), false)} />
+            </div>
+            <table role="grid" aria-label={formatMonth(day)} className="text-sm tabular-nums">
+              <thead>
+                <tr>{WEEKDAYS.map(([short, name]) => <th key={short} scope="col" abbr={name} className="h-7 font-normal text-muted">{short}</th>)}</tr>
+              </thead>
+              <tbody>
+                {monthOf(day).map((week) => (
+                  <tr key={week[0]}>
+                    {week.map((date) => (
+                      <td key={date} role="gridcell" aria-selected={date === value} className="p-0">
+                        <button
+                          type="button" data-day={date} tabIndex={date === day ? 0 : -1} aria-label={formatLongDay(date)}
+                          aria-current={date === today ? 'date' : undefined} onClick={() => choose(date)}
+                          className={`flex size-9 items-center justify-center rounded-md pointer-coarse:size-10 ${dayLook(date, day, value, today)}`}
+                        >
+                          {Number(date.slice(8))}
+                        </button>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="mt-1.5 flex gap-1 border-t border-line pt-1.5">
+              <Button look="quiet" className="px-2" onClick={() => choose(today)}>Today</Button>
+              <Button look="quiet" className="px-2" onClick={() => choose(addDays(today, 1))}>Tomorrow</Button>
+              {value && <Button look="quiet" className="ml-auto px-2" onClick={() => choose(null)}>Remove</Button>}
+            </div>
+          </div>
+        )}
+      </div>
+    </>
+  )
+}
+
+function dayLook(date: string, shown: string, value: string | null, today: string): string {
+  if (date === value) return 'bg-accent font-medium text-on-accent'
+  const color = date.slice(0, 7) === shown.slice(0, 7) ? '' : 'text-muted'
+  return `${color} hover:bg-accent/12 ${date === today ? 'border border-accent font-medium' : ''}`
+}

@@ -86,7 +86,7 @@
     font-size: 0.9375rem;
   }
   button,
-  select,
+  summary,
   label:has(input[type='checkbox'], input[type='radio'], input[type='file']) {
     cursor: pointer;
   }
@@ -98,6 +98,92 @@
     outline: 2px solid var(--accent);
     outline-offset: 1px;
   }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--field) 55%, transparent) transparent;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+  textarea {
+    resize: none;
+  }
+  [type='search'] {
+    appearance: none;
+  }
+  ::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  /* Drawn here, so that they look the same in every browser. */
+  [type='checkbox'],
+  [type='radio'] {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-content: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 1.5px solid var(--field);
+    border-radius: 0.3rem;
+    background: var(--surface);
+    appearance: none;
+    transition: background-color 0.1s;
+  }
+  [type='radio'] {
+    border-radius: 50%;
+  }
+  [type='checkbox']:hover,
+  [type='radio']:hover {
+    border-color: var(--accent);
+  }
+  [type='checkbox']:checked,
+  [type='radio']:checked {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  [type='checkbox']:checked::before,
+  [type='radio']:checked::before {
+    width: 0.7rem;
+    height: 0.7rem;
+    background: var(--on-accent);
+    clip-path: polygon(14% 47%, 3% 59%, 39% 92%, 98% 24%, 86% 13%, 38% 68%);
+    content: '';
+  }
+  [type='radio']:checked::before {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    clip-path: none;
+  }
+  /* With the colors of the system, those of the browser are the readable ones. */
+  @media (forced-colors: active) {
+    [type='checkbox'],
+    [type='radio'] {
+      appearance: auto;
+    }
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::before {
+    width: 0.4rem;
+    height: 0.4rem;
+    border: solid currentcolor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(-45deg);
+    transition: transform 0.1s;
+    content: '';
+  }
+  details[open] > summary::before {
+    transform: rotate(45deg);
+  }
   ::placeholder {
     color: var(--muted);
     opacity: 1;
@@ -107,7 +193,6 @@
 /* Safari on a phone zooms into fields with smaller text. */
 @media (pointer: coarse) {
   input,
-  select,
   textarea {
     font-size: 1rem !important;
   }

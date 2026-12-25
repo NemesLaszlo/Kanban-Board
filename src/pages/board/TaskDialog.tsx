@@ -1,17 +1,25 @@
 import { useState } from 'react'
-import { Archive, ArchiveRestore, Trash2 } from 'lucide-react'
+import { Archive, ArchiveRestore, ArrowDown, ArrowUp, Minus, Trash2 } from 'lucide-react'
 import type { Id, Priority, Task } from '../../domain/model.ts'
 import { archiveTasks, changeTask, columnsOf, deleteTask, moveTask } from '../../domain/operations.ts'
 import { formatDateTime } from '../../lib/format.ts'
-import { Button, Field } from '../../ui/controls.tsx'
+import { Button } from '../../ui/controls.tsx'
+import { DatePicker } from '../../ui/DatePicker.tsx'
 import { Dialog } from '../../ui/Dialog.tsx'
 import { EditableText } from '../../ui/EditableText.tsx'
+import { ControlField } from '../../ui/fields.tsx'
 import { LinkedText } from '../../ui/LinkedText.tsx'
+import { Select, type SelectOption } from '../../ui/Select.tsx'
 import { Checklist } from './Checklist.tsx'
 import { Comments } from './Comments.tsx'
 import { useBoard } from './context.ts'
 import { LabelPicker, PersonPicker } from './pickers.tsx'
-import { FIELD } from '../../ui/styles.ts'
+
+const PRIORITIES: SelectOption<Priority>[] = [
+  { value: 'high', label: 'High', mark: <ArrowUp size={16} className="text-danger" /> },
+  { value: 'normal', label: 'Normal', mark: <Minus size={16} className="text-muted" /> },
+  { value: 'low', label: 'Low', mark: <ArrowDown size={16} className="text-muted" /> },
+]
 
 /** Every change is saved at once, so there is no button to save. */
 export function TaskDialog({ task, onClose }: { task: Task; onClose: () => void }) {
@@ -49,22 +57,20 @@ export function TaskDialog({ task, onClose }: { task: Task; onClose: () => void 
         </div>
         <div className="space-y-4 max-sm:order-first">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-1 sm:gap-4">
-            <Field label="Column">
-              <select
-                className={FIELD} value={task.columnId}
-                onChange={(event) => apply((current, now) => moveTask(current, task.id, event.target.value, null, now, me))}
-              >
-                {columnsOf(board).map((column) => <option key={column.id} value={column.id}>{column.name}</option>)}
-              </select>
-            </Field>
-            <Field label="Priority">
-              <select className={FIELD} value={task.priority} onChange={(event) => change({ priority: event.target.value as Priority })}>
-                <option value="high">High</option>
-                <option value="normal">Normal</option>
-                <option value="low">Low</option>
-              </select>
-            </Field>
-            <Field label="Due date"><DueField due={task.due} onSave={(due) => change({ due })} /></Field>
+            <ControlField label="Column">
+              {(id) => (
+                <Select
+                  id={id} className="w-full" value={task.columnId} options={columnsOf(board).map((column) => ({ value: column.id, label: column.name }))}
+                  onChange={(columnId) => apply((current, now) => moveTask(current, task.id, columnId, null, now, me))}
+                />
+              )}
+            </ControlField>
+            <ControlField label="Priority">
+              {(id) => <Select id={id} className="w-full" value={task.priority} options={PRIORITIES} onChange={(priority) => change({ priority })} />}
+            </ControlField>
+            <ControlField label="Due date">
+              {(id) => <DatePicker id={id} value={task.due} onChange={(due) => change({ due })} />}
+            </ControlField>
           </div>
           <PersonPicker selected={task.assigneeIds} onChange={(assigneeIds) => change({ assigneeIds })} />
           <LabelPicker selected={task.labelIds} onChange={(labelIds) => change({ labelIds })} />
@@ -81,21 +87,6 @@ export function TaskDialog({ task, onClose }: { task: Task; onClose: () => void 
       </div>
       {notice}
     </Dialog>
-  )
-}
-
-function DueField({ due, onSave }: { due: string | null; onSave: (due: string | null) => void }) {
-  // While a year is typed, the field goes through years like 0002. Those are not saved.
-  const [draft, setDraft] = useState<string | null>(null)
-  return (
-    <input
-      type="date" className={FIELD} max="9999-12-31" value={draft ?? due ?? ''} onBlur={() => setDraft(null)}
-      onChange={(event) => {
-        const { value } = event.target
-        setDraft(value)
-        if (value === '' || (value.length === 10 && value >= '1900')) onSave(value || null)
-      }}
-    />
   )
 }
 

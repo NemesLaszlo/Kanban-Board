@@ -1,13 +1,22 @@
 import { DAY, daysUntil } from '../domain/dates.ts'
 import type { Time } from '../domain/model.ts'
 
-const LOCALE = 'en-GB'
+const LOCALE = 'en-US'
 const day = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' })
 const dayWithYear = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' })
-const dayAndTime = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+const dayAndTime = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+// Days without a time, which are the same everywhere.
+const fullDay = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+const longDay = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'full', timeZone: 'UTC' })
+const monthAndYear = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric', timeZone: 'UTC' })
 
 export const formatDay = (time: Time) => day.format(time)
 export const formatDateTime = (time: Time) => dayAndTime.format(time)
+
+// These three take a day written as YYYY-MM-DD.
+export const formatFullDay = (day: string) => fullDay.format(Date.parse(day))
+export const formatLongDay = (day: string) => longDay.format(Date.parse(day))
+export const formatMonth = (day: string) => monthAndYear.format(Date.parse(day))
 
 export function formatAgo(time: Time, now: Time): string {
   const minutes = Math.floor((now - time) / 60_000)

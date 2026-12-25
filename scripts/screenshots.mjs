@@ -15,7 +15,7 @@ const url = server.resolvedUrls.local[0]
 const browser = await chromium.launch()
 
 async function open(options, colorScheme = 'light') {
-  const context = await browser.newContext({ ...options, colorScheme, deviceScaleFactor: 1.5, reducedMotion: 'reduce', locale: 'en-GB' })
+  const context = await browser.newContext({ ...options, colorScheme, deviceScaleFactor: 1.5, reducedMotion: 'reduce', locale: 'en-US' })
   const page = await context.newPage()
   page.setDefaultTimeout(10_000)
   await page.clock.setFixedTime(NOW)
@@ -49,7 +49,8 @@ async function desktop() {
   await page.getByRole('dialog').waitFor({ state: 'detached' })
 
   await page.getByRole('searchbox').fill('order')
-  await page.getByLabel('Label', { exact: true }).selectOption('Feature')
+  await page.getByRole('combobox', { name: 'Label' }).click()
+  await page.getByRole('option', { name: 'Feature' }).click()
   await shoot(page, 'filter')
   await page.getByRole('button', { name: 'Clear' }).click()
 

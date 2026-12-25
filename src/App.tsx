@@ -3,6 +3,7 @@ import { useRoute } from './lib/router.ts'
 import { BoardsPage } from './pages/boards/BoardsPage.tsx'
 import { BoardPage } from './pages/board/BoardPage.tsx'
 import { useSettings } from './storage/settings.ts'
+import { Tooltips } from './ui/Tooltips.tsx'
 import { UpdateNotice } from './UpdateNotice.tsx'
 
 const loadFlowPage = () => import('./pages/flow/FlowPage.tsx')
@@ -30,6 +31,7 @@ export function App() {
         </Suspense>
       )}
       <UpdateNotice />
+      <Tooltips />
     </>
   )
 }

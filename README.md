@@ -23,8 +23,8 @@ when a colleague sends their copy back, the app merges both instead of overwriti
 |---|---|
 | ![A task with checklist and comments](docs/screenshots/task.png) | ![The flow page with charts](docs/screenshots/flow.png) |
 | A task, with everything about it in one place | The flow page: how long work takes, and what is stuck |
-| ![The question before an import](docs/screenshots/merge.png) | ![The board in dark colours](docs/screenshots/board-dark.png) |
-| Importing the copy of a colleague | The same board in dark colours |
+| ![The question before an import](docs/screenshots/merge.png) | ![The board in dark colors](docs/screenshots/board-dark.png) |
+| Importing the copy of a colleague | The same board in dark colors |
 
 ## Is it right for you?
 

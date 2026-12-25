@@ -35,14 +35,14 @@ export function ImportDialog({ entries, onClose, onImport }: Props) {
             {entries.length === 1 ? 'You already have this board.' : 'You already have some of these boards.'} What should happen?
           </legend>
           <label className="flex items-start gap-2.5">
-            <input type="radio" name="mode" className="mt-1 accent-accent" checked={!asCopy} onChange={() => setAsCopy(false)} />
+            <input type="radio" name="mode" className="mt-0.5" checked={!asCopy} onChange={() => setAsCopy(false)} />
             <span>
               Merge the changes
               <span className="block text-sm text-muted">Both sides are kept. If both changed the same thing, the later change wins.</span>
             </span>
           </label>
           <label className="flex items-start gap-2.5">
-            <input type="radio" name="mode" className="mt-1 accent-accent" checked={asCopy} onChange={() => setAsCopy(true)} />
+            <input type="radio" name="mode" className="mt-0.5" checked={asCopy} onChange={() => setAsCopy(true)} />
             <span>
               Add it as a separate board
               <span className="block text-sm text-muted">Your board stays as it is. The new one no longer merges with it.</span>

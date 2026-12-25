@@ -5,7 +5,7 @@ import { formatAgo } from '../../lib/format.ts'
 import { IconButton } from '../../ui/controls.tsx'
 import { Dialog } from '../../ui/Dialog.tsx'
 import { useBoard } from './context.ts'
-import { FIELD } from '../../ui/styles.ts'
+import { SearchField } from '../../ui/fields.tsx'
 
 export function ArchiveDialog({ onClose }: { onClose: () => void }) {
   const { board, apply, now, notify, notice } = useBoard()
@@ -21,7 +21,7 @@ export function ArchiveDialog({ onClose }: { onClose: () => void }) {
         <p className="text-muted">Nothing is archived. Archive finished tasks to keep the board short: they still count on the flow page.</p>
       ) : (
         <>
-          <input type="search" className={FIELD} placeholder="Search archived tasks" aria-label="Search archived tasks" value={text} onChange={(event) => setText(event.target.value)} />
+          <SearchField label="Search archived tasks" value={text} onChange={setText} />
           <ul className="mt-2 divide-y divide-line">
             {shown.map((task) => (
               <li key={task.id} className="flex items-center gap-1 py-1.5">

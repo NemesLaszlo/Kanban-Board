@@ -1,14 +1,16 @@
 import { useState, type RefObject } from 'react'
 import {
-  Archive, ChartNoAxesColumn, Check, ChevronLeft, Download, Filter as FilterIcon, Keyboard, MoreHorizontal, Redo2, Settings, Sheet, Tag, Undo2,
-  Users, X,
+  Archive, Calendar, CalendarClock, CalendarX, ChartNoAxesColumn, Check, ChevronLeft, Download, Filter as FilterIcon, Keyboard, MoreHorizontal, Redo2, Settings, Sheet, Tag,
+  Undo2, Users, UserX, X,
 } from 'lucide-react'
 import { isActive, NO_FILTER, type DueFilter, type Filter } from '../../domain/filter.ts'
 import { byName } from '../../domain/operations.ts'
 import { paths } from '../../lib/router.ts'
 import { exportBoards, exportTable } from '../../storage/file.ts'
-import { Avatar, Button, IconButton } from '../../ui/controls.tsx'
+import { Avatar, Button, IconButton, LabelDot } from '../../ui/controls.tsx'
+import { SearchField } from '../../ui/fields.tsx'
 import { MenuItem, Popover } from '../../ui/Popover.tsx'
+import { Select, type SelectOption } from '../../ui/Select.tsx'
 import { useBoard } from './context.ts'
 import { BUTTON_STYLES } from '../../ui/styles.ts'
 
@@ -27,7 +29,11 @@ interface Props {
   onRedo: () => void
 }
 
-const SELECT = 'min-h-9 min-w-0 rounded-md border border-field bg-surface px-2 text-sm max-w-44'
+const DUE_OPTIONS: SelectOption<DueFilter>[] = [
+  { value: 'any', label: 'Any due date', mark: <Calendar size={16} className="text-muted" /> },
+  { value: 'overdue', label: 'Overdue', mark: <CalendarX size={16} className="text-danger" /> },
+  { value: 'week', label: 'Due in 7 days', mark: <CalendarClock size={16} className="text-warning" /> },
+]
 
 export function BoardHeader({ filter, onFilter, shown, total, searchRef, onOpen, canUndo, canRedo, onUndo, onRedo }: Props) {
   const { board } = useBoard()
@@ -41,14 +47,14 @@ export function BoardHeader({ filter, onFilter, shown, total, searchRef, onOpen,
     <header className="sticky left-0 z-[1] w-screen px-3 pt-3 pb-2 sm:px-4">
       <div className="flex items-center gap-1 sm:gap-2">
         <a
-          href={paths.boards} aria-label="All boards" title="All boards"
+          href={paths.boards} aria-label="All boards" data-tip="All boards"
           className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-ink/8 hover:text-ink"
         >
           <ChevronLeft size={20} aria-hidden />
         </a>
         <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{board.info.name}</h1>
         <button
-          type="button" onClick={() => onOpen('people')} title="People"
+          type="button" onClick={() => onOpen('people')} data-tip="People"
           className="flex min-h-9 items-center rounded-md px-1.5 hover:bg-ink/8"
         >
           <span className="sr-only">People</span>
@@ -59,7 +65,7 @@ export function BoardHeader({ filter, onFilter, shown, total, searchRef, onOpen,
           {people.length > 0 && <span className="text-sm text-muted sm:hidden"><Users size={17} aria-hidden /></span>}
           {people.length > 4 && <span className="ml-1 text-sm text-muted max-sm:hidden">+{people.length - 4}</span>}
         </button>
-        <a href={paths.flow(board.id)} className={`${BUTTON_STYLES.quiet} max-sm:px-2`} title="How the work flows">
+        <a href={paths.flow(board.id)} className={`${BUTTON_STYLES.quiet} max-sm:px-2`} data-tip="How the work flows">
           <ChartNoAxesColumn size={17} aria-hidden /> <span className="max-sm:sr-only">Flow</span>
         </a>
         <IconButton icon={Undo2} label="Undo" disabled={!canUndo} onClick={onUndo} />
@@ -78,39 +84,35 @@ export function BoardHeader({ filter, onFilter, shown, total, searchRef, onOpen,
       </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-2" role="search">
-        <input
-          ref={searchRef} type="search" value={filter.text} placeholder="Search tasks" aria-label="Search tasks"
-          onChange={(event) => onFilter({ ...filter, text: event.target.value })}
-          onKeyDown={(event) => event.key === 'Escape' && event.currentTarget.blur()}
-          className="min-h-9 min-w-0 flex-1 rounded-md border border-field bg-surface px-2.5 text-sm sm:max-w-60"
+        <SearchField
+          ref={searchRef} label="Search tasks" value={filter.text} onChange={(text) => onFilter({ ...filter, text })}
+          className="min-w-0 flex-1 sm:max-w-60"
         />
         <Button className="sm:hidden" aria-expanded={filterOpen} onClick={() => setFilterOpen(!filterOpen)}>
           {active ? <Check size={16} aria-hidden /> : <FilterIcon size={16} aria-hidden />} Filter
         </Button>
         <div className={`flex flex-wrap items-center gap-2 max-sm:w-full ${filterOpen ? '' : 'max-sm:hidden'}`}>
-          <select
-            aria-label="Person" className={SELECT} value={filter.personId ?? ''}
-            onChange={(event) => onFilter({ ...filter, personId: event.target.value || null })}
-          >
-            <option value="">Everyone</option>
-            <option value="none">Nobody assigned</option>
-            {people.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}
-          </select>
-          <select
-            aria-label="Label" className={SELECT} value={filter.labelId ?? ''}
-            onChange={(event) => onFilter({ ...filter, labelId: event.target.value || null })}
-          >
-            <option value="">All labels</option>
-            {labels.map((label) => <option key={label.id} value={label.id}>{label.name}</option>)}
-          </select>
-          <select
-            aria-label="Due date" className={SELECT} value={filter.due}
-            onChange={(event) => onFilter({ ...filter, due: event.target.value as DueFilter })}
-          >
-            <option value="any">Any due date</option>
-            <option value="overdue">Overdue</option>
-            <option value="week">Due in 7 days</option>
-          </select>
+          <Select
+            label="Person" className="max-w-48" value={filter.personId ?? ''} highlighted={filter.personId !== null}
+            onChange={(value) => onFilter({ ...filter, personId: value || null })}
+            options={[
+              { value: '', label: 'Everyone', mark: <Users size={16} className="text-muted" /> },
+              { value: 'none', label: 'Nobody assigned', mark: <UserX size={16} className="text-muted" /> },
+              ...people.map((person) => ({ value: person.id, label: person.name, mark: <Avatar person={person} /> })),
+            ]}
+          />
+          <Select
+            label="Label" className="max-w-48" value={filter.labelId ?? ''} highlighted={filter.labelId !== null}
+            onChange={(value) => onFilter({ ...filter, labelId: value || null })}
+            options={[
+              { value: '', label: 'All labels', mark: <Tag size={16} className="text-muted" /> },
+              ...labels.map((label) => ({ value: label.id, label: label.name, mark: <LabelDot color={label.color} /> })),
+            ]}
+          />
+          <Select
+            label="Due date" value={filter.due} highlighted={filter.due !== 'any'} onChange={(due) => onFilter({ ...filter, due })}
+            options={DUE_OPTIONS}
+          />
         </div>
         {active && (
           <Button look="quiet" onClick={() => onFilter(NO_FILTER)}><X size={16} aria-hidden /> Clear</Button>

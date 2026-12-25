@@ -13,7 +13,7 @@ export function Button({ look = 'plain', className = '', ...props }: ButtonProps
 export function IconButton({ icon: Icon, label, className = '', ...props }: ButtonProps & { icon: LucideIcon; label: string }) {
   return (
     <button
-      type="button" aria-label={label} title={label} {...props}
+      type="button" aria-label={label} data-tip={label} {...props}
       className={`inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-ink/8 hover:text-ink ${className}`}
     >
       <Icon size={17} aria-hidden />
@@ -36,12 +36,12 @@ const AVATAR_COLORS = ['#1f5fa8', '#8a3d12', '#0b6b57', '#6a3fa0', '#97295c', '#
 export function Avatar({ person }: { person: { name: string } }) {
   const words = person.name.trim().split(/\s+/)
   const initials = (words.length > 1 ? [words[0]!, words.at(-1)!] : [words[0]!]).map((word) => [...word][0] ?? '?').join('').toUpperCase()
-  // From the name, so that somebody has the same colour on every board.
+  // From the name, so that somebody has the same color on every board.
   const sum = [...person.name].reduce((total, letter) => (total * 31 + letter.codePointAt(0)!) % 65_521, 0)
   const color = AVATAR_COLORS[sum % AVATAR_COLORS.length]
   return (
     <span
-      title={person.name} style={{ background: color }}
+      data-tip={person.name} style={{ background: color }}
       className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[0.6875rem] font-semibold text-white"
     >
       <span aria-hidden>{initials}</span>

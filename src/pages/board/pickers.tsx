@@ -70,7 +70,7 @@ function Picker<O extends Option>({ title, options, selected, onChange, mark, ch
                 <li key={option.id}>
                   <label className="flex min-h-9 items-center gap-2 rounded px-1.5 hover:bg-ink/8">
                     <input
-                      type="checkbox" className="size-4 shrink-0 accent-accent" checked={selected.includes(option.id)}
+                      type="checkbox" checked={selected.includes(option.id)}
                       onChange={(event) => onChange(event.target.checked ? [...selected, option.id] : selected.filter((id) => id !== option.id))}
                     />
                     {mark(option)}

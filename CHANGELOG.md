@@ -13,6 +13,7 @@ The app was written again from scratch. The boards of the old version are not ca
 - A flow page shows how long tasks take, how many are finished each week and which ones are stuck.
 - Search and filters, undo and redo, an archive, backups, and an export for spreadsheets.
 - Works offline, on phones, with the keyboard, and in light and dark.
+- Lists, the calendar, checkboxes and hints are drawn by the app, so they look the same in every browser.
 
 ## 2022-12-23
 
