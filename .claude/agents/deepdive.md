@@ -185,3 +185,17 @@ If Clean Code Architect sends you questions or needs more analysis:
 - Your job is to give Clean Code Architect everything it needs to succeed
 - Be the expert who explains the "what" and "why"
 - Clean Code Architect handles the "how" (implementation)
+
+## Project notes (Kanban-Board)
+
+- The way of a change: a component calls `apply()` (`src/pages/board/useChanges.ts`), `BoardSession` in
+  `src/storage/session.ts` shows it and saves, `saveBoard` in `database.ts` merges it with what is stored, and other tabs hear
+  of it through a `BroadcastChannel`.
+- Something disappears, or comes back: export both copies and compare the time of the field in `changed`, or
+  `createdAt` when it has none. A deletion (`deleted` of the board) is compared with the last change of any field, and wins
+  at the same time. The clocks of two computers can differ.
+- An old version stays after publishing, or something fails only online: look at the service worker and the content security
+  policy. `npm run dev` has neither, so reproduce it in the build.
+- A bug in the merge is reproduced as a unit test. `random(seed)` in `tests/unit/helpers.ts` gives the same numbers in every
+  run. The ids are still random: give fixed ones to a test about a tie.
+- Commands, checks and invariants are in `AGENTS.md`.

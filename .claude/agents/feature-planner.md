@@ -312,3 +312,15 @@ If the feature changes or new information surfaces:
 3. **Update the plan** — Show what changed and why
 4. **Re-confirm agent assignments** — Ensure they still make sense
 
+## Project notes (Kanban-Board)
+
+- A new field touches `src/domain/model.ts`, the operations that create the entity, the schema and `FILE_VERSION` in
+  `src/storage/file.ts`, and `docs/data.md`. The plan says what a file without the field becomes, and a board that is already
+  in IndexedDB, which never passes the schema. Both have a test.
+- For every change of data, answer: what happens when a colleague with the older version of the app imports the file, and
+  what when both changed the same thing?
+- Do not offer a server, accounts or live sync as an option: the owner decided against them. A new runtime dependency needs
+  its reason in the plan.
+- A task for the interface names its proof: keyboard, focus, 360 pixels, light and dark, and the pictures in
+  `docs/screenshots/` when the look changes.
+- `REVIEW.md` has the project lenses `two-copies` and `every-hand`. Answer both in the plan.
