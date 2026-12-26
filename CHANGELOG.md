@@ -6,6 +6,7 @@ There are no releases: what is on `main` is online. This file lists what users n
 
 - After a change of a title, a click into the next field works at once. Before, the field did not get the focus, and what
   was typed next was lost.
+- On a phone, a slow tap opens a card too. Before, only very short taps did.
 - The arrow keys work in the calendar with a screen reader such as NVDA.
 - A slow tap on a button no longer selects its text on an iPhone.
 

@@ -35,3 +35,22 @@ test('a card in a column further right opens with a tap', async ({ page }) => {
   await card(page, 'Pay with a saved card').tap()
   await expect(page.getByRole('dialog', { name: 'Pay with a saved card' })).toBeVisible()
 })
+
+test('a slow tap opens a card, and holding it only lifts it', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium can hold a finger down in a test')
+  await openExample(page)
+  const finger = await context.newCDPSession(page)
+  const hold = async (time: number) => {
+    const { x, y } = (await card(page, 'Page for wholesale customers').boundingBox())!
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x + 60, y: y + 20 }] })
+    await page.waitForTimeout(time)
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  }
+  const heard = page.locator('[aria-live="assertive"]')
+  await hold(900)
+  await expect(heard).toContainText('Page for wholesale customers')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  // Longer than the 0.12 seconds after which the library lifts a card.
+  await hold(200)
+  await expect(page.getByRole('dialog', { name: 'Page for wholesale customers' })).toBeVisible()
+})

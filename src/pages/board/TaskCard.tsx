@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, useRef } from 'react'
 import { Draggable } from '@hello-pangea/dnd'
 import { ArrowDown, ArrowUp, CalendarClock, ListChecks, MessageSquare } from 'lucide-react'
 import { daysUntil } from '../../domain/dates.ts'
@@ -23,9 +23,13 @@ interface Props {
   now: Time
 }
 
+/** A tap that takes longer, or moves by more pixels, is meant to lift the card. */
+const TAP = { time: 500, distance: 10 }
+
 /** A task on the board. A click or Enter opens it. */
 function TaskCardView({ task, index, boardId, people, labels, counts, finished, now }: Props) {
   const open = () => openTask(boardId, task.id)
+  const touch = useRef({ x: 0, y: 0, time: 0 })
   const hasFooter = task.due || counts.items || counts.comments || task.assigneeIds.length > 0 || task.priority !== 'normal'
 
   return (
@@ -34,6 +38,17 @@ function TaskCardView({ task, index, boardId, people, labels, counts, finished, 
         <div
           ref={draggable.innerRef} {...draggable.draggableProps} {...draggable.dragHandleProps}
           onClick={open}
+          onTouchStart={(event) => {
+            const { clientX: x, clientY: y } = event.touches[0]!
+            touch.current = { x, y, time: event.timeStamp }
+          }}
+          onTouchEnd={(event) => {
+            // The library lifts a card after 0.12 seconds and then prevents the click. Many taps take longer than that.
+            if (!event.defaultPrevented) return
+            const { clientX, clientY } = event.changedTouches[0]!
+            const { x, y, time } = touch.current
+            if (event.timeStamp - time < TAP.time && Math.hypot(clientX - x, clientY - y) < TAP.distance) open()
+          }}
           onKeyDown={(event) => {
             // Space lifts the card, so Enter opens it.
             if (event.key === 'Enter' && !isDragging) open()
