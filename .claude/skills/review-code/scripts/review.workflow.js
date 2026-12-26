@@ -196,11 +196,11 @@ const prep = await agent(
   'test commands from AGENTS.md' + (KIND === 'plan' ? '; (d) the changes the plan declares on purpose, quoted.' : '.') +
   ' Return manifestPath, and problem "" when all went well.' + NO_EDIT_RULE.replace('never edit', 'never edit anything but the manifest'),
   { label: 'prepare', phase: 'Prepare', schema: PREPARE_SCHEMA, model: ONE_MODEL || 'opus', effort: 'medium' })
-if (prep && typeof prep.problem === 'string' && prep.problem.startsWith('SCOPE MISSING')) {
-  throw new Error(`${prep.problem}: run scope.sh again and pass its pack folder`)
+// Nobody else checks the pack: without a clear answer, the lenses could find nothing wrong in an empty scope.
+if (CODE_LIKE && !(prep && prep.manifestPath && !prep.problem)) {
+  throw new Error(prep && prep.problem ? `${prep.problem}: run scope.sh again and pass its pack folder`
+    : 'the prepare agent failed, so nobody checked the scope: run the review again')
 }
-// Nobody else checks the pack: without this answer, the lenses could find nothing wrong in an empty scope.
-if (!prep && CODE_LIKE) throw new Error('the prepare agent failed, so nobody checked the scope: run the review again')
 const haveManifest = !!(prep && prep.manifestPath)
 const packNote = haveManifest
   ? `Read the manifest at ${prep.manifestPath} first; open other files only to chase a suspicion or to check a finding against the live text.`
@@ -392,9 +392,10 @@ const notCovered = [
 ]
 const openChecks = [
   ...notCovered,
+  ...lightGraded.filter(f => f.verdict && f.verdict.real && isDeep({ severity: adjust(f) })).map(f => `raised by vote, needs a refuter: ${f.title}`),
   ...confirmed.filter(f => f.sensitive || /\[owner call\]/i.test([f.title, f.fix, ...(f.mergedTitles || [])].join(' '))).map(f => `needs the owner: ${f.title}`),
 ]
-const verdict = KIND === 'audit' ? null
+let verdict = KIND === 'audit' ? null
   : confirmed.some(f => f.severity === 'blocker' || f.severity === 'major') ? 'needs-fixes'
     : openChecks.length ? 'needs-answers'
       : KIND === 'code' ? 'clean' : 'approved'
@@ -416,10 +417,16 @@ const report = await agent(
   { label: 'synthesize', phase: 'Synthesize', model: MODELS.correctness, effort: 'high' })
   .catch(() => null)
 
+// A review that nobody wrote down is not a clean one.
+if (!report) {
+  openChecks.push('the report was not written: write it from the findings returned here')
+  if (verdict === 'clean' || verdict === 'approved') verdict = 'needs-answers'
+}
+
 const agents = 1 + DIMENSIONS.length + (merged.length > 1 ? 1 : 0) + soloThunks.length + voterThunks.length + 1
 log(`${agents} agents · ${found.length} raw, ${merged.length} deduped, ${reconciled.length} reconciled, ${confirmed.length} confirmed, ${unverified.length} unverified`)
 return {
-  // A dead synthesizer must not read as a clean review: the confirmed findings are returned either way.
+  // The findings are returned either way.
   report: report || `(the synthesis agent failed: triage the ${confirmed.length} confirmed finding(s) below by hand${verdict ? `; verdict: ${verdict}` : ''})`,
   verdict,
   openChecks,

@@ -23,11 +23,12 @@ report() {
     done
   fi
   ahead="?"; behind="?"
-  # When it fails, git still prints the text "@{upstream}".
+  # When the configured upstream is gone, git fails and still prints the text "@{upstream}".
   if upstream=$(g -C "$dir" rev-parse --abbrev-ref '@{upstream}' 2>/dev/null); then
     counts=$(g -C "$dir" rev-list --left-right --count "HEAD...$upstream" 2>/dev/null)
     if [ -n "$counts" ]; then ahead=${counts%%[[:space:]]*}; behind=${counts##*[[:space:]]}; fi
-  elif g -C "$dir" config "branch.$branch.merge" >/dev/null 2>&1; then upstream="gone"
+  elif g -C "$dir" config "branch.$branch.merge" >/dev/null 2>&1 &&
+    g -C "$dir" config "branch.$branch.remote" >/dev/null 2>&1; then upstream="gone"
   else upstream="none"; fi
   modified=$(g -C "$dir" status --porcelain --untracked-files=no 2>/dev/null | wc -l | tr -d ' ')
   untracked=$(g -C "$dir" ls-files --others --exclude-standard 2>/dev/null | wc -l | tr -d ' ')

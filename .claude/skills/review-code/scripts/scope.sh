@@ -90,15 +90,21 @@ is_root_repo() {
   [ "$(cd "$top" && pwd)" = "$(pwd)" ]
 }
 
-repos_with_changes() {
+all_repos() {
   local d
-  if is_root_repo && g status --porcelain 2>/dev/null | grep -qv ' \.local/'; then echo "."; fi
+  if is_root_repo; then echo "."; fi
   for d in */; do
     d=${d%/}
     case "$d" in _*|.*|node_modules) continue ;; esac
-    [ -e "$d/.git" ] || continue
-    [ -n "$(g -C "$d" status --porcelain 2>/dev/null)" ] && echo "$d"
+    if [ -e "$d/.git" ]; then echo "$d"; fi
   done
+}
+
+repos_with_changes() {
+  local d
+  while IFS= read -r d; do
+    if g -C "$d" status --porcelain 2>/dev/null | grep -qv ' \.local/'; then echo "$d"; fi
+  done < <(all_repos)
 }
 
 snapshot() {
@@ -167,16 +173,19 @@ split_path() {
   else REPO=.; SUB=$p; fi
 }
 
-# base_of <out-dir> <repo>: the commit that HEAD was in the first round, kept in heads. So the next round still finds the
-# work after it was committed.
+# head_of <repo>: its last commit, or the empty tree when it has none yet
+head_of() {
+  g -C "$1" rev-parse --verify --quiet HEAD 2>/dev/null ||
+    g -C "$1" hash-object -t tree --stdin 2>/dev/null < /dev/null || echo HEAD
+}
+
+# base_of <out-dir> <repo>: the commit that HEAD was in the first round. So the next round still finds the work after it was
+# committed. "heads" has the repos of the scope; "bases" has every repo, for one that gets its first change in a later round.
 base_of() {
   local sha
-  sha=$(awk -F'\t' -v r="$2" '$1 == r { print $2; exit }' "$1/heads" 2>/dev/null)
-  if [ -z "$sha" ]; then
-    sha=$(g -C "$2" rev-parse --verify --quiet HEAD 2>/dev/null) ||
-      sha=$(g -C "$2" hash-object -t tree --stdin 2>/dev/null < /dev/null) || sha=HEAD   # no commit yet: the empty tree
-    printf '%s\t%s\n' "$2" "$sha" >> "$1/heads"
-  fi
+  sha=$(cat "$1/heads" "$1/bases" 2>/dev/null | awk -F'\t' -v r="$2" '$1 == r { print $2; exit }')
+  [ -n "$sha" ] || sha=$(head_of "$2")
+  grep -qxF "$2"$'\t'"$sha" "$1/heads" 2>/dev/null || printf '%s\t%s\n' "$2" "$sha" >> "$1/heads"
   echo "$sha"
 }
 
@@ -253,6 +262,9 @@ check_pack() {
     [ -L "$at" ] && die "$at is a link: a pack must be a real folder below .local/"
     at=$(dirname "$at")
   done
+  # A link inside leads out of the pack as well, also one to a file that does not exist yet.
+  at=$(find "$1" -type l 2>/dev/null | head -n 1)
+  [ -z "$at" ] || die "$at is a link: a pack holds real files only"
 }
 
 load_rules
@@ -263,12 +275,15 @@ case "$cmd" in
     pack="$1"; shift
     check_pack "$pack"
     [ -e "$pack/args" ] && die "$pack already holds a scope; use next, or pick another pack name"
-    for f in files.txt scope.diff delta.diff snapshot heads end round r1; do
+    for f in files.txt scope.diff delta.diff snapshot heads bases end round r1; do
       [ -e "$pack/$f" ] && die "$pack already has a $f that is not from a scope; pick another pack name"
     done
     mkdir -p "$pack" || die "cannot create $pack"
+    if [ $# -eq 1 ] && [ "$1" = work ]; then
+      while IFS= read -r r; do printf '%s\t%s\n' "$r" "$(head_of "$r")"; done < <(all_repos) > "$pack/bases"
+    fi
     # In a subshell, because it exits on an error. The pack then stays free for another try.
-    ( resolve "$pack" "$@" ) || { rm -rf "$pack/files.txt" "$pack/scope.diff" "$pack/snapshot" "$pack/heads" "$pack/end"; exit 2; }
+    ( resolve "$pack" "$@" ) || { rm -rf "$pack/files.txt" "$pack/scope.diff" "$pack/snapshot" "$pack/heads" "$pack/bases" "$pack/end"; exit 2; }
     printf '%s\n' "$@" > "$pack/args"
     echo 1 > "$pack/round"
     mkdir -p "$pack/r1" && cp "$pack/files.txt" "$pack/scope.diff" "$pack/r1/"
@@ -285,10 +300,12 @@ case "$cmd" in
     rm -rf "$pack/snapshot.prev"
     if [ -d "$pack/snapshot" ]; then mv "$pack/snapshot" "$pack/snapshot.prev"; else mkdir -p "$pack/snapshot.prev"; fi
     cp "$pack/files.txt" "$pack/files.prev"
+    if [ -f "$pack/heads" ]; then cp "$pack/heads" "$pack/heads.prev"; fi
     if ! ( resolve "$pack" "$@" ); then
       # Back to the last round, so that a failed try costs nothing.
       rm -rf "$pack/snapshot"; mv "$pack/snapshot.prev" "$pack/snapshot"
       mv "$pack/files.prev" "$pack/files.txt"; cp "$pack/r$((n - 1))/scope.diff" "$pack/scope.diff"
+      if [ -f "$pack/heads.prev" ]; then mv "$pack/heads.prev" "$pack/heads"; fi
       exit 2
     fi
     echo "$n" > "$pack/round"
@@ -302,9 +319,16 @@ case "$cmd" in
         [ "$a" = /dev/null ] && [ "$b" = /dev/null ] && continue
         diff -u --label "a/$f" --label "b/$f" "$a" "$b" >> "$pack/delta.diff"
       done
-    rm -rf "$pack/snapshot.prev" "$pack/files.prev"
+    rm -rf "$pack/snapshot.prev" "$pack/files.prev" "$pack/heads.prev"
     mkdir -p "$pack/r$n" && cp "$pack/files.txt" "$pack/scope.diff" "$pack/delta.diff" "$pack/r$n/"
     summary "$pack"
-    echo "delta: $(count '^\+\+\+ ' "$pack/delta.diff") file(s) changed since round $((n - 1))" ;;
+    echo "delta: $(count '^\+\+\+ ' "$pack/delta.diff") file(s) changed since round $((n - 1))"
+    # A repo without uncommitted changes is not in the scope, so say when somebody committed in it.
+    if [ -f "$pack/bases" ]; then
+      while IFS=$'\t' read -r r sha; do
+        if cut -f1 "$pack/heads" | grep -qxF "$r" || [ "$(head_of "$r")" = "$sha" ]; then continue; fi
+        echo "note: $r has new commits since round 1 that are not in this pack: review them with since $r $sha"
+      done < "$pack/bases"
+    fi ;;
   *) die "usage: scope.sh new <pack> <work|files|since|commits|paths> ... | scope.sh next <pack>" ;;
 esac
