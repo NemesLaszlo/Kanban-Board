@@ -58,7 +58,7 @@ function TaskCardView({ task, index, boardId, people, labels, counts, finished, 
               )}
               {counts.comments > 0 && (
                 <span className="inline-flex items-center gap-1">
-                  <MessageSquare size={13} aria-hidden /> {counts.comments} <span className="sr-only">comments</span>
+                  <MessageSquare size={13} aria-hidden /> {counts.comments} <span className="sr-only">{counts.comments === 1 ? 'comment' : 'comments'}</span>
                 </span>
               )}
               <span className="ml-auto flex flex-wrap gap-0.5">
