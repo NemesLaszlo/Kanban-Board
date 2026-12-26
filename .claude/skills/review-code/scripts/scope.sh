@@ -103,7 +103,7 @@ all_repos() {
 repos_with_changes() {
   local d
   while IFS= read -r d; do
-    if g -C "$d" status --porcelain 2>/dev/null | grep -qvE '^.. \.local/[^>]*$'; then echo "$d"; fi
+    if g -C "$d" status --porcelain --no-renames 2>/dev/null | grep -qvE '^.. "?\.local/'; then echo "$d"; fi
   done < <(all_repos)
 }
 
