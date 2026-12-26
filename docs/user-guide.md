@@ -170,7 +170,7 @@ import the file there. The app reminds you when the last backup is older than tw
 
 **Export as a table (CSV)** in the menu of the board makes a file for Excel or another spreadsheet, with one line for each
 task. It cannot be imported again, so it is not a backup. If Excel puts everything into one column, it expects semicolons
-because of the language of your computer. Open the file with *Data > From Text/CSV* then.
+because of the language of your computer. Open the file with *Data > From Text/CSV* then, and choose the comma as delimiter.
 
 ## Keyboard
 
@@ -191,8 +191,8 @@ calendar, the arrows go to another day, Page Up and Page Down to another month, 
 
 A column moves the same way: select the dots in front of its name and press Space.
 
-With a screen reader such as NVDA, Space opens a card like a click. Switch to focus mode first to lift it, or open the task
-and choose another column.
+With the screen reader NVDA, Space opens a card like a click. Switch to focus mode first (NVDA + Space) to lift it, or open
+the task and choose another column.
 
 ## Phones and offline use
 

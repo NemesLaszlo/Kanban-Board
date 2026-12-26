@@ -72,11 +72,12 @@ export function DatePicker({ id, value, onChange }: Props) {
       event.preventDefault()
       return (event.shiftKey ? stops.at(-1) : stops[0])!.focus()
     }
-    if (!(event.target as HTMLElement).dataset.day) return
+    const focused = (event.target as HTMLElement).dataset.day
+    if (!focused) return
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       // Not when the Enter that opened the calendar is still held down.
-      if (!event.repeat) choose(day)
+      if (!event.repeat && canChoose(focused)) choose(focused)
       return
     }
     const weekday = weekdayOf(day)

@@ -188,11 +188,8 @@ test('a click goes from a changed field into the next one', async ({ page }) => 
 
 test('a slow tap does not select the text of a button', async ({ page }) => {
   await page.goto('')
-  const styles = await page.getByRole('button', { name: 'Open an example' }).evaluate((button) => {
-    const { userSelect, webkitUserSelect } = getComputedStyle(button)
-    return [userSelect, webkitUserSelect]
-  })
-  expect(styles).toContain('none')
+  // Safari knows only the name with the prefix, and the other browsers know both.
+  await expect(page.getByRole('button', { name: 'Open an example' })).toHaveCSS('-webkit-user-select', 'none')
 })
 
 test('nothing is left to the look of the browser', async ({ page }) => {
