@@ -47,7 +47,7 @@ model that did not find it. It reviews one of two scopes:
      path, the ground-truth list, `lenses.md` and `REVIEW.md`, applying every lens (and every project lens). It reads;
      it never edits, builds or runs tests. It refutes each finding as it goes by quoting the line that proves or kills
      it, marks `needs-run` what only running code could settle, and returns confirmed and refuted findings and a
-     verdict. Each confirmed blocker or major goes to one fresh refuter on **fable**.
+     verdict. Each confirmed blocker, major or sensitive finding goes to one fresh refuter on **fable**.
    - **Standard** (a medium change, or a small one on a sensitive area; about ten minutes): start two fresh agents in parallel, in one message, each with the
      pack path, the ground-truth list, `lenses.md` and `REVIEW.md`. Agent A runs on **fable** with the correctness
      lenses and the correctness project lenses; agent B runs on **opus** with the design lenses and the design
@@ -64,6 +64,10 @@ model that did not find it. It reviews one of two scopes:
      `args: { kind: "code", label: "<slug>", pack: ".local/review/<slug>", plan: "<PLAN.md path, if any>",
      projectLenses: [<the "### name (group)" headings under Project lenses in REVIEW.md>] }`, or for a path scope
      `kind: "audit"`. Add `model: "<model>"` only when one was named, and `readOnly: true` for someone else's code.
+     The result carries the `verdict` and the `openChecks` behind it: `needs-fixes` with a confirmed blocker or major,
+     otherwise `needs-answers` while a lens has failed, a finding waits for a run or a refuter, or a sensitive finding
+     or owner call is open. It is the best the change can get: step 7 still decides. An audit has no verdict, only the
+     `openChecks`.
      Every lens runs as its own agent on its group's model, a reconcile pass merges duplicates, each blocker, major
      and sensitive finding meets a refuter on the other model, and three voters judge the rest. It costs roughly 15
      to 30 agents: recommend it for a large scope, a change of the file format or the merge, a sensitive area, every audit, or
@@ -91,7 +95,9 @@ model that did not find it. It reviews one of two scopes:
      `delta.diff` and the open findings, not the whole scope, look for what the fixes broke, and flip `fixed` to
      `verified` by reading the new code and naming the test that covers it. A re-review round is always one fresh
      agent on **opus** (fable when the delta touches a sensitive area), whatever the first round's tier: the delta is
-     small, and the first round already had its second opinion. Repeat until a round turns up nothing new.
+     small, and the first round already had its second opinion. Each new blocker, major or sensitive finding goes to
+     one fresh refuter on the other model. A `commits` scope has no next round: start a `since` pack from the commit
+     in its `end` file. Repeat until a round turns up nothing new.
    - **Someone else's code** (a `commits` scope that is not the owner's): review, never fix; the findings go to the
      owner to pass on.
 7. **Set the verdict**: `clean` when every question has its answer, every blocker and major is `verified` or a

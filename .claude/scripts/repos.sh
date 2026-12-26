@@ -22,16 +22,18 @@ report() {
       if g -C "$dir" rev-parse --verify --quiet "refs/remotes/origin/$b" >/dev/null; then default="origin/$b"; break; fi
     done
   fi
-  upstream=$(g -C "$dir" rev-parse --abbrev-ref '@{upstream}' 2>/dev/null)
   ahead="?"; behind="?"
-  if [ -n "$upstream" ]; then
+  # When the configured upstream is gone, git fails and still prints the text "@{upstream}".
+  if upstream=$(g -C "$dir" rev-parse --abbrev-ref '@{upstream}' 2>/dev/null); then
     counts=$(g -C "$dir" rev-list --left-right --count "HEAD...$upstream" 2>/dev/null)
-    ahead=${counts%%[[:space:]]*}; behind=${counts##*[[:space:]]}
-  fi
+    if [ -n "$counts" ]; then ahead=${counts%%[[:space:]]*}; behind=${counts##*[[:space:]]}; fi
+  elif g -C "$dir" config "branch.$branch.merge" >/dev/null 2>&1 &&
+    g -C "$dir" config "branch.$branch.remote" >/dev/null 2>&1; then upstream="gone"
+  else upstream="none"; fi
   modified=$(g -C "$dir" status --porcelain --untracked-files=no 2>/dev/null | wc -l | tr -d ' ')
   untracked=$(g -C "$dir" ls-files --others --exclude-standard 2>/dev/null | wc -l | tr -d ' ')
   printf '%s\tbranch %s\tdefault %s\tupstream %s (ahead %s, behind %s)\t%s changed, %s untracked\n' \
-    "$name" "$branch" "${default:-unknown}" "${upstream:-none}" "$ahead" "$behind" "$modified" "$untracked"
+    "$name" "$branch" "${default:-unknown}" "$upstream" "$ahead" "$behind" "$modified" "$untracked"
 }
 
 found=0

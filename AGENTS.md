@@ -91,6 +91,18 @@ npm run screenshots                           # writes docs/screenshots/ again; 
 bash scripts/diagrams.sh                      # .drawio to .png, needs Docker
 ```
 
+### Environment and tests
+
+- Node.js 26 (`.nvmrc`). `npm run dev` serves http://localhost:5173.
+- The content security policy and the service worker exist only in the build. What depends on them is tried with
+  `npm run build && npm run preview` or the end-to-end tests, never with `npm run dev`.
+- `npx playwright install` once, for the browsers. A part of the tests: `npm run test:e2e -- --project=chromium -g "filter"`.
+- The end-to-end tests build the app and serve it on port 4173. If something already answers there, they test that and do
+  not build (except in CI): stop an old preview first.
+- The unit tests need no browser: IndexedDB is `fake-indexeddb`, and in `src/domain/` the time is a parameter.
+- What no test here shows: a real phone, a real screen reader, Safari itself (WebKit is close, not the same), and an update
+  of the published site.
+
 ### Hard invariants and one-way doors
 
 - A file that was exported once can be imported for good. A new format gets a new `version`, and `parseFile` reads all of
