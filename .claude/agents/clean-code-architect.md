@@ -78,7 +78,7 @@ Always consider existing project patterns, coding standards, and architectural d
 - **Pure rendering**: no `Date.now()`, storage or DOM access while rendering; the time comes from `useNow()`
 - **Types tell the truth**: no `any`, and no `!` to silence a real possibility
 - **State has one owner**: derive what can be derived with `useMemo`; an effect is for the world outside React
-- **Browser below, `src/ui/` on top**: `<dialog>`, `popover` and `<details>` before a library, and the controls of `src/ui/` in place of `<select>`, date and number fields and `title` (`AGENTS.md`, Hard invariants)
+- **Browser below, `src/ui/` on top**: `<dialog>`, `popover` and `<details>` before a library, the controls of `src/ui/` in place of `<select>`, date and number fields, and `data-tip` in place of `title` (`AGENTS.md`, Hard invariants)
 - **Accessible by construction**: real buttons, links and labels; every icon button has a name; nothing says something by colour alone
 
 ## Working from a DeepDive handoff
@@ -109,7 +109,7 @@ Commit messages, PR text, comments and docs you touch follow the `/unslop` check
 - Every change of a board goes through `apply()` with a function from `operations.ts`. Never write a field directly: `patch()`
   records when it changed, and merging depends on that.
 - Colours are tokens in `src/index.css`, for light and dark. Text is plain and short, like the rest of the app.
-- A new control is used in at least one test of `tests/e2e/`, found by its name on the page, as in `tests/e2e/helpers.ts`.
+- A new control that people use (not one that only shows something) is in at least one test of `tests/e2e/`, found by its name on the page, as in `tests/e2e/helpers.ts`.
 - Workflows: actions are pinned to a commit, permissions start at `contents: read`, and text from a pull request reaches a
   script only through `env`.
 - Commands, checks and invariants are in `AGENTS.md`.

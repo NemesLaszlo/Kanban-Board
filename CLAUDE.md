@@ -11,6 +11,8 @@ the copies field by field. It has no server, no accounts and no live sync, on pu
 
 ## Where to work
 
+A file without a folder is in the folder of the one before it, a test class in the test project.
+
 | If the task touches... | Work in | Read first | Proven by |
 |---|---|---|---|
 | What a task or board has, and what can happen to it | `src/domain/model.ts`, `operations.ts` | `docs/data.md` | `tests/unit/operations.test.ts` |

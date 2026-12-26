@@ -314,7 +314,8 @@ If the feature changes or new information surfaces:
 
 ## Project notes (Kanban-Board)
 
-- A new field touches `src/domain/model.ts`, the operations that create the entity, the schema and `FILE_VERSION` in
+- A new field touches `src/domain/model.ts`, the operations that create the entity and those that
+  change it, the schema and `FILE_VERSION` in
   `src/storage/file.ts`, and `docs/data.md`. The plan says what a file without the field becomes, and a board that is already
   in IndexedDB, which never passes the schema. Both have a test.
 - For every change of data, answer: what happens when a colleague with the older version of the app imports the file, and
