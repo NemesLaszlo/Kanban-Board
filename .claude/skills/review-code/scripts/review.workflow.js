@@ -198,8 +198,8 @@ const prep = await agent(
   { label: 'prepare', phase: 'Prepare', schema: PREPARE_SCHEMA, model: ONE_MODEL || 'opus', effort: 'medium' })
 // Nobody else checks the pack: without a clear answer, the lenses could find nothing wrong in an empty scope.
 if (CODE_LIKE && !(prep && prep.manifestPath && !prep.problem)) {
-  throw new Error(prep && prep.problem ? `${prep.problem}: run scope.sh again and pass its pack folder`
-    : 'the prepare agent failed, so nobody checked the scope: run the review again')
+  const problem = String((prep && prep.problem) || 'the prepare agent failed, so nobody checked the scope')
+  throw new Error(problem + (problem.startsWith('SCOPE MISSING') ? ': run scope.sh again and pass its pack folder' : ': run the review again'))
 }
 const haveManifest = !!(prep && prep.manifestPath)
 const packNote = haveManifest
@@ -317,7 +317,7 @@ const refuteRules = `Follow the "Refuting" section of ${LENSES}. ` + (!CODE_LIKE
   : 'Settle the finding by reading the code path and quoting it: the caller, the middleware, the base class, the test. ' +
     'A finding only running code could settle stays real, with needsRun set to the exact command, and your reason ' +
     'says it is unverified. A refutation you could not check leaves the finding real.') + READ_ONLY_RULE + NO_EDIT_RULE
-const soloThunks = solo.map(f => () =>
+const refuteAlone = (f) =>
   agent(
     `Try to refute this ${f.sensitive ? 'sensitive ' : ''}${f.severity} finding of a ${KIND} review of ${SUBJECT}\n` +
     `${packNote}\n${refuteRules} If the evidence holds merged reports, rule it real when any of them is, and say ` +
@@ -327,7 +327,8 @@ const soloThunks = solo.map(f => () =>
       model: OTHER((f.foundOnAll || [])[0] || 'fable'), effort: 'high' })
     // A real finding marked 'drop' would fall out of both lists below; keep it.
     .then(v => ({ ...f, verdict: v && v.real && v.severityAdjustment === 'drop' ? { ...v, severityAdjustment: 'keep' } : v, verifiedBy: `solo refuter (${OTHER((f.foundOnAll || [])[0] || 'fable')})` }))
-    .catch(() => ({ ...f, verdict: null, verifiedBy: 'solo refuter (failed)' })))
+    .catch(() => ({ ...f, verdict: null, verifiedBy: 'solo refuter (failed)' }))
+const soloThunks = solo.map(f => () => refuteAlone(f))
 const voterThunks = light.length ? VOTER_MODELS.map((vm, voter) => () =>
   agent(
     `Try to refute each of these ${light.length} minor or nit findings of a ${KIND} review of ${SUBJECT}\n` +
@@ -350,7 +351,7 @@ solo.filter(f => !gradedIds.has(f.soloId)).forEach(f => soloGraded.push({ ...f, 
 const votes = results.filter(x => x.kind === 'vote').map(x => x.r).filter(v => Array.isArray(v.verdicts))
 if (light.length && votes.length < VOTER_MODELS.length) log(`${VOTER_MODELS.length - votes.length} of ${VOTER_MODELS.length} voters failed`)
 
-const lightGraded = light.map((f, i) => {
+const voted = light.map((f, i) => {
   const cast = votes.map(v => v.verdicts.find(x => x.index === i)).filter(Boolean)
   if (cast.length < 2) return { ...f, verdict: null, verifiedBy: `vote (${cast.length} of ${VOTER_MODELS.length}: too few)` }
   const against = (c) => !c.real || c.severityAdjustment === 'drop'
@@ -366,8 +367,7 @@ const lightGraded = light.map((f, i) => {
   return {
     ...f,
     verdict: { real: !refuted, severityAdjustment: adjustment, reason: `${cast.length - cast.filter(against).length} of ${cast.length} voted real: ${reason}`, needsRun: f.needsRun || '' },
-    // The solo or vote split was made before verification, so a vote that raises a finding to major never met a solo refuter.
-    verifiedBy: `vote${!refuted && adjustment === 'raise' ? ' (raised by vote, not solo-refuted)' : ''}`,
+    verifiedBy: 'vote',
   }
 })
 
@@ -377,6 +377,15 @@ const adjust = (f) => {
   if (f.verdict.severityAdjustment === 'lower') return SEVERITIES[Math.max(0, i - 1)]
   return f.severity
 }
+// A finding that the vote raised to a major gets its own refuter too, as if it had been one from the start.
+const isRaised = (f) => !!f.verdict && f.verdict.real && isDeep({ severity: adjust(f) })
+const raised = voted.filter(isRaised).map(f => ({ ...f, severity: adjust(f) }))
+const recheck = raised.length ? await parallel(raised.map(f => () => refuteAlone(f))) : []
+const lightGraded = [
+  ...voted.filter(f => !isRaised(f)),
+  ...raised.map((f, i) => (recheck[i] ? { ...recheck[i], verifiedBy: `raised by vote, then ${recheck[i].verifiedBy}` }
+    : { ...f, verdict: null, verifiedBy: 'raised by vote, solo refuter (lost)' })),
+]
 const graded = [...soloGraded, ...lightGraded]
 const confirmed = graded.filter(f => f.verdict && f.verdict.real && f.verdict.severityAdjustment !== 'drop')
   .map(f => ({ ...f, severity: adjust(f), needsRun: (f.verdict && f.verdict.needsRun) || f.needsRun || '' }))
@@ -392,7 +401,6 @@ const notCovered = [
 ]
 const openChecks = [
   ...notCovered,
-  ...lightGraded.filter(f => f.verdict && f.verdict.real && isDeep({ severity: adjust(f) })).map(f => `raised by vote, needs a refuter: ${f.title}`),
   ...confirmed.filter(f => f.sensitive || /\[owner call\]/i.test([f.title, f.fix, ...(f.mergedTitles || [])].join(' '))).map(f => `needs the owner: ${f.title}`),
 ]
 let verdict = KIND === 'audit' ? null
@@ -403,7 +411,7 @@ const verdictWords = KIND === 'audit'
   ? 'the state of the code in a paragraph, and what to fix first' + (notCovered.length ? '; say that the audit is incomplete' : '')
   : `exactly "${verdict}", with the reason in a sentence`
 const prefix = CODE_LIKE ? 'F' : 'P'
-const report = await agent(
+const written = await agent(
   `Write the findings part of a ${KIND} review of "${LABEL}", in plain markdown, from the verified results below. ` +
   `Sections: Verdict (${verdictWords}); Findings (${prefix}1, ${prefix}2, ... by severity, blocker first: title, ` +
   'anchor, what it is judged against, the problem and its scenario, the fix, status open (or needs-run with the ' +
@@ -417,13 +425,14 @@ const report = await agent(
   { label: 'synthesize', phase: 'Synthesize', model: MODELS.correctness, effort: 'high' })
   .catch(() => null)
 
+const report = typeof written === 'string' && written.trim() ? written : null
 // A review that nobody wrote down is not a clean one.
 if (!report) {
   openChecks.push('the report was not written: write it from the findings returned here')
   if (verdict === 'clean' || verdict === 'approved') verdict = 'needs-answers'
 }
 
-const agents = 1 + DIMENSIONS.length + (merged.length > 1 ? 1 : 0) + soloThunks.length + voterThunks.length + 1
+const agents = 1 + DIMENSIONS.length + (merged.length > 1 ? 1 : 0) + soloThunks.length + voterThunks.length + raised.length + 1
 log(`${agents} agents · ${found.length} raw, ${merged.length} deduped, ${reconciled.length} reconciled, ${confirmed.length} confirmed, ${unverified.length} unverified`)
 return {
   // The findings are returned either way.

@@ -103,7 +103,7 @@ all_repos() {
 repos_with_changes() {
   local d
   while IFS= read -r d; do
-    if g -C "$d" status --porcelain 2>/dev/null | grep -qv ' \.local/'; then echo "$d"; fi
+    if g -C "$d" status --porcelain 2>/dev/null | grep -qvE '^.. \.local/[^>]*$'; then echo "$d"; fi
   done < <(all_repos)
 }
 
@@ -198,7 +198,10 @@ resolve() {
         for r in "$@"; do emit "$out" work "${r%/}" "$(base_of "$out" "${r%/}")"; done
       else
         local any=0
-        while IFS= read -r r; do emit "$out" work "$r" "$(base_of "$out" "$r")"; any=1; done < <({ cut -f1 "$out/heads" 2>/dev/null; repos_with_changes; } | sort -u)
+        while IFS= read -r r; do
+          if [ -f "$out/bases" ] && ! cut -f1 "$out/bases" | grep -qxF "$r"; then die "$r is new since round 1, so nothing says where to start: start a new pack"; fi
+          emit "$out" work "$r" "$(base_of "$out" "$r")"; any=1
+        done < <({ cut -f1 "$out/heads" 2>/dev/null; repos_with_changes; } | sort -u)
         [ "$any" = 1 ] || die "no repo here has uncommitted changes"
       fi ;;
     files)
@@ -207,7 +210,8 @@ resolve() {
       for p in "$@"; do split_path "$p"; emit "$out" work "$REPO" "$(base_of "$out" "$REPO")" "$SUB"; done ;;
     since)
       [ $# -eq 2 ] || die "since needs <repo> <base>"
-      g -C "${1%/}" rev-parse --verify --quiet "$2^{commit}" >/dev/null || die "$2 is not a commit in ${1%/}"
+      # A tree is fine too: the base of a repo that had no commit yet is the empty one.
+      g -C "${1%/}" rev-parse --verify --quiet "$2^{tree}" >/dev/null || die "$2 is not a commit in ${1%/}"
       emit "$out" since "${1%/}" "$2" ;;
     commits)
       [ $# -eq 2 ] || die "commits needs <repo> <A..B>"
@@ -329,6 +333,9 @@ case "$cmd" in
         if cut -f1 "$pack/heads" | grep -qxF "$r" || [ "$(head_of "$r")" = "$sha" ]; then continue; fi
         echo "note: $r has new commits since round 1 that are not in this pack: review them with since $r $sha"
       done < "$pack/bases"
+      while IFS= read -r r; do
+        cut -f1 "$pack/bases" | grep -qxF "$r" || echo "note: $r is new since round 1 and not in this pack"
+      done < <(all_repos)
     fi ;;
   *) die "usage: scope.sh new <pack> <work|files|since|commits|paths> ... | scope.sh next <pack>" ;;
 esac
