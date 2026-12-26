@@ -16,10 +16,11 @@
 #   scope.sh new <pack> commits <repo> <A..B>   a commit range as committed; it has no next round
 #   scope.sh new <pack> paths <path>...         the tracked files under the paths as they stand (an audit); no diff
 #   scope.sh next <pack>                        the next round of a work or since scope: resolves it again and
-#                                               writes delta.diff, what changed since the last round
+#                                               writes delta.diff, what changed since the last round. It
+#                                               compares with the HEAD of round 1, so it works after a commit too
 #
 # The pack: files.txt (status, path, note; tab-separated), scope.diff, delta.diff (round 2 on), r<N>/ copies of
-# each round, and snapshot/, the reviewed content of every file, which the next round diffs against.
+# each round, heads (the HEAD of each repo in round 1), end (the last commit of a commits scope), and snapshot/, the reviewed content of every file, which the next round diffs against.
 # Secret-bearing files (the Read rules in .claude/settings.json, plus defaults) are listed but never copied or
 # diffed. Generated files (defaults, plus "summarize <glob>" lines in .claude/review-scope.conf) get a stat line;
 # a "full <glob>" line keeps the full diff of a file the defaults would summarize (a generated client edited by hand).
@@ -91,7 +92,7 @@ is_root_repo() {
 
 repos_with_changes() {
   local d
-  if is_root_repo && [ -n "$(g status --porcelain 2>/dev/null | grep -v ' \.local/')" ]; then echo "."; fi
+  if is_root_repo && g status --porcelain 2>/dev/null | grep -qv ' \.local/'; then echo "."; fi
   for d in */; do
     d=${d%/}
     case "$d" in _*|.*|node_modules) continue ;; esac
@@ -100,7 +101,11 @@ repos_with_changes() {
   done
 }
 
-snapshot() { mkdir -p "$1/snapshot/$(dirname "$2")" && cp -p "$2" "$1/snapshot/$2"; }
+snapshot() {
+  # The copy goes to the same path below the pack, so a .. part would lead out of it.
+  case "/$2/" in */../*|*/..\\*|*\\../*|*\\..\\*) die "$2 has a .. part: name a path below this folder" ;; esac
+  mkdir -p "$1/snapshot/$(dirname "$2")" && cp -p "$2" "$1/snapshot/$2"
+}
 
 # emit <out-dir> <mode> <repo> <base-or-range> : appends one repo's part of the scope to files.txt and scope.diff
 emit() {
@@ -109,6 +114,10 @@ emit() {
   [ $# -eq 0 ] && set -- .
   pre=$(prefix_of "$repo")
   g -C "$repo" rev-parse --git-dir >/dev/null 2>&1 || die "$repo is not a git repo"
+  # A rebase can remove the commit of the first round. Without it, git would show no changes at all.
+  case "$mode:$rev" in commits:*|*:HEAD) ;; *)
+    g -C "$repo" rev-parse --verify --quiet "$rev^{tree}" >/dev/null || die "the first round's commit $rev is gone from $repo: start a new pack" ;;
+  esac
   # tracked changes, with their status
   while IFS=$'\t' read -r st p; do
     [ -z "$p" ] && continue
@@ -158,28 +167,50 @@ split_path() {
   else REPO=.; SUB=$p; fi
 }
 
+# base_of <out-dir> <repo>: the commit that HEAD was in the first round, kept in heads. So the next round still finds the
+# work after it was committed.
+base_of() {
+  local sha
+  sha=$(awk -F'\t' -v r="$2" '$1 == r { print $2; exit }' "$1/heads" 2>/dev/null)
+  if [ -z "$sha" ]; then
+    sha=$(g -C "$2" rev-parse --verify --quiet HEAD 2>/dev/null) ||
+      sha=$(g -C "$2" hash-object -t tree --stdin 2>/dev/null < /dev/null) || sha=HEAD   # no commit yet: the empty tree
+    printf '%s\t%s\n' "$2" "$sha" >> "$1/heads"
+  fi
+  echo "$sha"
+}
+
 resolve() {
   local out="$1" mode="$2" r; shift 2
   : > "$out/files.txt"; : > "$out/scope.diff"
   case "$mode" in
     work)
       if [ $# -gt 0 ]; then
-        for r in "$@"; do emit "$out" work "${r%/}" HEAD; done
+        for r in "$@"; do emit "$out" work "${r%/}" "$(base_of "$out" "${r%/}")"; done
       else
         local any=0
-        while IFS= read -r r; do emit "$out" work "$r" HEAD; any=1; done < <(repos_with_changes)
+        while IFS= read -r r; do emit "$out" work "$r" "$(base_of "$out" "$r")"; any=1; done < <({ cut -f1 "$out/heads" 2>/dev/null; repos_with_changes; } | sort -u)
         [ "$any" = 1 ] || die "no repo here has uncommitted changes"
       fi ;;
     files)
       [ $# -ge 1 ] || die "files needs at least one path"
       local p
-      for p in "$@"; do split_path "$p"; emit "$out" work "$REPO" HEAD "$SUB"; done ;;
+      for p in "$@"; do split_path "$p"; emit "$out" work "$REPO" "$(base_of "$out" "$REPO")" "$SUB"; done ;;
     since)
       [ $# -eq 2 ] || die "since needs <repo> <base>"
       g -C "${1%/}" rev-parse --verify --quiet "$2^{commit}" >/dev/null || die "$2 is not a commit in ${1%/}"
       emit "$out" since "${1%/}" "$2" ;;
     commits)
       [ $# -eq 2 ] || die "commits needs <repo> <A..B>"
+      g -C "${1%/}" rev-parse --git-dir >/dev/null 2>&1 || die "${1%/} is not a git repo"
+      # Both ends must be commits: git diff would read anything else as an option, and --output writes a file.
+      case "$2" in *..*) ;; *) die "$2 is not a range: write <A..B>" ;; esac
+      local from="${2%%..*}" to="${2#*..}"
+      to=${to#.}
+      for r in "${from:-HEAD}" "${to:-HEAD}"; do
+        g -C "${1%/}" rev-parse --verify --quiet "$r^{commit}" >/dev/null || die "$r is not a commit in ${1%/}"
+      done
+      g -C "${1%/}" rev-parse "${to:-HEAD}^{commit}" > "$out/end"
       emit "$out" commits "${1%/}" "$2" ;;
     paths)
       [ $# -ge 1 ] || die "paths needs at least one path"
@@ -213,22 +244,39 @@ summary() {
   else echo "size: medium: the standard tier"; fi
 }
 
+# The script overwrites and deletes files in the pack, so a pack is never anywhere else than below .local/.
+check_pack() {
+  case "/$1/" in */../*|*/./*|*\\*) die "the pack path $1 has a . or .. part or a backslash" ;; esac
+  case "$1" in .local/?*) ;; *) die "a pack belongs below .local/, not in $1" ;; esac
+  local at="${1%/}"
+  while [ "$at" != . ]; do
+    [ -L "$at" ] && die "$at is a link: a pack must be a real folder below .local/"
+    at=$(dirname "$at")
+  done
+}
+
 load_rules
 cmd="${1:-}"; [ $# -gt 0 ] && shift
 case "$cmd" in
   new)
     [ $# -ge 2 ] || die "usage: scope.sh new <pack> <mode> [args...]"
     pack="$1"; shift
+    check_pack "$pack"
     [ -e "$pack/args" ] && die "$pack already holds a scope; use next, or pick another pack name"
+    for f in files.txt scope.diff delta.diff snapshot heads end round r1; do
+      [ -e "$pack/$f" ] && die "$pack already has a $f that is not from a scope; pick another pack name"
+    done
     mkdir -p "$pack" || die "cannot create $pack"
+    # In a subshell, because it exits on an error. The pack then stays free for another try.
+    ( resolve "$pack" "$@" ) || { rm -rf "$pack/files.txt" "$pack/scope.diff" "$pack/snapshot" "$pack/heads" "$pack/end"; exit 2; }
     printf '%s\n' "$@" > "$pack/args"
     echo 1 > "$pack/round"
-    resolve "$pack" "$@" || exit $?
     mkdir -p "$pack/r1" && cp "$pack/files.txt" "$pack/scope.diff" "$pack/r1/"
     summary "$pack" ;;
   next)
     [ $# -eq 1 ] || die "usage: scope.sh next <pack>"
     pack="$1"
+    check_pack "$pack"
     [ -f "$pack/args" ] || die "$pack holds no scope"
     set --
     while IFS= read -r a || [ -n "$a" ]; do set -- "$@" "${a%$'\r'}"; done < "$pack/args"
@@ -237,7 +285,12 @@ case "$cmd" in
     rm -rf "$pack/snapshot.prev"
     if [ -d "$pack/snapshot" ]; then mv "$pack/snapshot" "$pack/snapshot.prev"; else mkdir -p "$pack/snapshot.prev"; fi
     cp "$pack/files.txt" "$pack/files.prev"
-    resolve "$pack" "$@" || exit $?
+    if ! ( resolve "$pack" "$@" ); then
+      # Back to the last round, so that a failed try costs nothing.
+      rm -rf "$pack/snapshot"; mv "$pack/snapshot.prev" "$pack/snapshot"
+      mv "$pack/files.prev" "$pack/files.txt"; cp "$pack/r$((n - 1))/scope.diff" "$pack/scope.diff"
+      exit 2
+    fi
     echo "$n" > "$pack/round"
     : > "$pack/delta.diff"
     # every file in this round or the last, except the withheld ones

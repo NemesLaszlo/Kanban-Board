@@ -181,13 +181,13 @@ const RECONCILE_SCHEMA = {
 }
 
 phase('Prepare')
-// The manifest saves every lens re-reading the same rules. It decides nothing about scope or lenses, so its worst
-// failure is a weaker run: without one, each lens reads the ground truth itself.
+// The manifest saves every lens re-reading the same rules; without one, each lens reads the ground truth itself. For code
+// and audits this agent also checks that the scope is there, so the review stops when it fails.
 const manifestPath = CODE_LIKE ? `${PACK}/manifest-${KIND}.md` : `.local/review/${LABEL}-plan/manifest-plan.md`
 const prep = await agent(
   `Prepare the shared manifest for a ${KIND} review of ${SUBJECT}\n\n` +
-  (KIND === 'code'
-    ? `First check that ${PACK}/files.txt and ${PACK}/scope.diff exist and are not empty; if not, return problem ` +
+  (CODE_LIKE
+    ? `First check that ${PACK}/files.txt ${KIND === 'code' ? `and ${PACK}/scope.diff exist and are` : 'exists and is'} not empty; if not, return problem ` +
       '"SCOPE MISSING: <what>" and manifestPath "". '
     : '') +
   `Read ${GROUND}. Write ${manifestPath} (create the folder; .local/ is never part of a scope) with: (a) at most 150 ` +
@@ -199,6 +199,8 @@ const prep = await agent(
 if (prep && typeof prep.problem === 'string' && prep.problem.startsWith('SCOPE MISSING')) {
   throw new Error(`${prep.problem}: run scope.sh again and pass its pack folder`)
 }
+// Nobody else checks the pack: without this answer, the lenses could find nothing wrong in an empty scope.
+if (!prep && CODE_LIKE) throw new Error('the prepare agent failed, so nobody checked the scope: run the review again')
 const haveManifest = !!(prep && prep.manifestPath)
 const packNote = haveManifest
   ? `Read the manifest at ${prep.manifestPath} first; open other files only to chase a suspicion or to check a finding against the live text.`
@@ -265,6 +267,7 @@ if (merged.length > 1) {
     'fixes. Never drop a finding for looking minor or uncertain: that is the verify phase\'s job. Return only indices ' +
     `from the input.${READ_ONLY_RULE}\n\nFINDINGS:\n${JSON.stringify(merged.map((f, i) => ({ index: i, ...pub(f) })))}`,
     { label: 'reconcile', phase: 'Reconcile', schema: RECONCILE_SCHEMA, model: MODELS.correctness, effort: 'high' })
+    .catch(() => null)
   const keep = rec && Array.isArray(rec.keep) ? rec.keep : []
   const seen = new Set()
   const accounted = new Set()
@@ -381,11 +384,23 @@ const refutedFindings = graded.filter(f => f.verdict && !(f.verdict.real && f.ve
 const unverified = graded.filter(f => !f.verdict)
 
 phase('Synthesize')
-const verdictWords = {
-  code: 'clean, needs-fixes or needs-answers; any confirmed blocker or major means not clean',
-  audit: 'the state of the code in a paragraph, and what to fix first',
-  plan: 'approved, needs-fixes or needs-answers; any blocker means not approved',
-}[KIND]
+// The script sets the verdict and the agent only explains it: a check that did not happen is not a passed one.
+const notCovered = [
+  ...failedLenses.map(k => `lens ${k} failed`),
+  ...unverified.map(f => `not verified: ${f.title}`),
+  ...confirmed.filter(f => f.needsRun).map(f => `needs a run: ${f.title}`),
+]
+const openChecks = [
+  ...notCovered,
+  ...confirmed.filter(f => f.sensitive || /\[owner call\]/i.test([f.title, f.fix, ...(f.mergedTitles || [])].join(' '))).map(f => `needs the owner: ${f.title}`),
+]
+const verdict = KIND === 'audit' ? null
+  : confirmed.some(f => f.severity === 'blocker' || f.severity === 'major') ? 'needs-fixes'
+    : openChecks.length ? 'needs-answers'
+      : KIND === 'code' ? 'clean' : 'approved'
+const verdictWords = KIND === 'audit'
+  ? 'the state of the code in a paragraph, and what to fix first' + (notCovered.length ? '; say that the audit is incomplete' : '')
+  : `exactly "${verdict}", with the reason in a sentence`
 const prefix = CODE_LIKE ? 'F' : 'P'
 const report = await agent(
   `Write the findings part of a ${KIND} review of "${LABEL}", in plain markdown, from the verified results below. ` +
@@ -397,14 +412,17 @@ const report = await agent(
   `FAILED LENSES: ${JSON.stringify(failedLenses)}\nMERGED AWAY (not refutations): ${JSON.stringify(reconcileNotes)}\n` +
   `CONFIRMED: ${JSON.stringify(confirmed.map(f => ({ ...pub(f), verdict: f.verdict, verifiedBy: f.verifiedBy })))}\n` +
   `REFUTED: ${JSON.stringify(refutedFindings.map(f => ({ title: f.title, mergedTitles: f.mergedTitles || [], anchor: f.anchor, reason: f.verdict.reason })))}\n` +
-  `UNVERIFIED: ${JSON.stringify(unverified.map(pub))}`,
+  `UNVERIFIED: ${JSON.stringify(unverified.map(pub))}\nOPEN CHECKS: ${JSON.stringify(openChecks)}`,
   { label: 'synthesize', phase: 'Synthesize', model: MODELS.correctness, effort: 'high' })
+  .catch(() => null)
 
 const agents = 1 + DIMENSIONS.length + (merged.length > 1 ? 1 : 0) + soloThunks.length + voterThunks.length + 1
 log(`${agents} agents · ${found.length} raw, ${merged.length} deduped, ${reconciled.length} reconciled, ${confirmed.length} confirmed, ${unverified.length} unverified`)
 return {
   // A dead synthesizer must not read as a clean review: the confirmed findings are returned either way.
-  report: report || `(the synthesis agent failed: triage the ${confirmed.length} confirmed finding(s) below by hand)`,
+  report: report || `(the synthesis agent failed: triage the ${confirmed.length} confirmed finding(s) below by hand${verdict ? `; verdict: ${verdict}` : ''})`,
+  verdict,
+  openChecks,
   confirmed: confirmed.map(f => ({ ...pub(f), verdict: f.verdict, verifiedBy: f.verifiedBy })),
   refuted: refutedFindings.map(f => ({ ...pub(f), mergedTitles: f.mergedTitles || [], reason: f.verdict.reason })),
   unverified: unverified.map(pub),
