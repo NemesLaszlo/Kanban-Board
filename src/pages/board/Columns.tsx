@@ -46,7 +46,7 @@ export function Columns({ view }: { view: BoardView }) {
     <main className="flex min-h-0 flex-1">
       <DragDropContext
         onDragStart={start} onDragUpdate={update} onDragEnd={end}
-        dragHandleUsageInstructions="Press space to lift it, the arrow keys to move it, space again to drop it, and Escape to cancel."
+        dragHandleUsageInstructions="Press space to lift it, the arrow keys to move it, space again to drop it, and Escape to cancel. NVDA has to be in focus mode for this."
       >
         <Droppable droppableId="board" type="column" direction="horizontal">
           {(droppable) => (

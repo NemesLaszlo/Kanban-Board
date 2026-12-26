@@ -77,29 +77,38 @@ test('the calendar works with the keyboard and gives the focus back', async ({ p
   const calendar = page.getByRole('dialog', { name: 'Choose a date' })
   await expect(field).toHaveText('No date')
   await field.press('Enter')
-  await expect(calendar.getByRole('button', { name: 'Sunday, January 31, 2027' })).toBeFocused()
+  await expect(calendar.getByRole('gridcell', { name: 'Sunday, January 31, 2027' })).toBeFocused()
   // February is shorter.
   await page.keyboard.press('PageDown')
-  await expect(calendar.getByRole('button', { name: 'Sunday, February 28, 2027' })).toBeFocused()
+  await expect(calendar.getByRole('gridcell', { name: 'Sunday, February 28, 2027' })).toBeFocused()
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Home')
   await page.keyboard.press('ArrowRight')
-  await expect(calendar.getByRole('button', { name: 'Tuesday, March 2, 2027' })).toBeFocused()
+  await expect(calendar.getByRole('gridcell', { name: 'Tuesday, March 2, 2027' })).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(field).toHaveText('Mar 2, 2027')
   await expect(field).toBeFocused()
 
   // Tab goes around in the calendar.
   await field.press('Enter')
-  await expect(calendar.getByRole('button', { name: 'Tuesday, March 2, 2027' })).toBeFocused()
-  for (const name of ['Today', 'Tomorrow', 'Remove', 'Previous month', 'Next month', 'Tuesday, March 2, 2027']) {
+  await expect(calendar.getByRole('gridcell', { name: 'Tuesday, March 2, 2027' })).toBeFocused()
+  for (const name of ['Today', 'Tomorrow', 'Remove', 'Previous month', 'Next month']) {
     await page.keyboard.press('Tab')
     await expect(calendar.getByRole('button', { name })).toBeFocused()
   }
+  await page.keyboard.press('Tab')
+  await expect(calendar.getByRole('gridcell', { name: 'Tuesday, March 2, 2027' })).toBeFocused()
+  // The keys of the day must not press the field that gets the focus back.
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('Space')
+  await expect(field).toHaveText('Mar 3, 2027')
+  await expect(field).toBeFocused()
+  await expect(calendar).toHaveCount(0)
+  await field.press('Enter')
   await page.keyboard.press('ArrowUp')
   await page.keyboard.press('Escape')
   await expect(calendar).toHaveCount(0)
-  await expect(field).toHaveText('Mar 2, 2027')
+  await expect(field).toHaveText('Mar 3, 2027')
   await expect(field).toBeFocused()
   await field.click()
   await calendar.getByRole('button', { name: 'Tomorrow' }).click()
@@ -159,6 +168,28 @@ test('a button with only an icon shows its name under the mouse, above a dialog 
   await page.getByRole('button', { name: 'Close' }).hover()
   await expect(tip).toHaveText('Close')
   await expect(tip).toBeVisible()
+})
+
+test('a click goes from a changed field into the next one', async ({ page }) => {
+  await openExample(page)
+  await card(page, 'Size table').click()
+  const dialog = page.getByRole('dialog')
+  const comment = dialog.getByRole('textbox', { name: 'New comment' })
+  await dialog.getByRole('textbox', { name: 'Title' }).click()
+  await page.keyboard.type('New ')
+  await comment.click()
+  await page.keyboard.type('Hello')
+  await expect(comment).toHaveValue('Hello')
+  await dialog.getByRole('textbox', { name: 'Title' }).click()
+  await page.keyboard.type('Even ')
+  await page.keyboard.press('Tab')
+  await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused()
+})
+
+test('a slow tap does not select the text of a button', async ({ page }) => {
+  await page.goto('')
+  // Safari knows only the name with the prefix, and the other browsers know both.
+  await expect(page.getByRole('button', { name: 'Open an example' })).toHaveCSS('-webkit-user-select', 'none')
 })
 
 test('nothing is left to the look of the browser', async ({ page }) => {

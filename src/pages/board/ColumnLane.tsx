@@ -44,7 +44,11 @@ export function ColumnLane({ column, view, handleProps, isFirst, isLast }: Props
 
   const closeNewTask = (focus: boolean) => {
     setAdding('no')
-    if (focus) requestAnimationFrame(() => document.getElementById(newTaskElementId(column.id))?.focus())
+    if (!focus) return
+    requestAnimationFrame(() => {
+      // Until then, the focus can already be somewhere else.
+      if (document.activeElement === document.body) document.getElementById(newTaskElementId(column.id))?.focus()
+    })
   }
 
   return (

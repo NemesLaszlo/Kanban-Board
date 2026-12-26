@@ -12,6 +12,7 @@ const HEIGHT = 390
 /** The first and the last day that can be chosen. */
 const FIRST = '1900-01-01'
 const LAST = '9999-12-31'
+const canChoose = (day: string) => day >= FIRST && day <= LAST && day.length === 10
 
 interface Props {
   id?: string
@@ -51,7 +52,7 @@ export function DatePicker({ id, value, onChange }: Props) {
     if (chosen !== value) onChange(chosen)
   }
   const go = (to: string, focus: boolean) => {
-    if (to < FIRST || to > LAST || to.length !== 10) return
+    if (!canChoose(to)) return
     setFocusDay(focus)
     setDay(to)
   }
@@ -65,13 +66,20 @@ export function DatePicker({ id, value, onChange }: Props) {
     }
     if (event.key === 'Tab') {
       // Goes around in the calendar, or it would stay open behind the next field.
-      const stops = [...panel.current!.querySelectorAll<HTMLElement>('button:not([tabindex="-1"])')]
+      const stops = [...panel.current!.querySelectorAll<HTMLElement>('button, [data-day][tabindex="0"]')]
       const end = event.shiftKey ? stops[0] : stops.at(-1)
       if (event.target !== end) return
       event.preventDefault()
       return (event.shiftKey ? stops.at(-1) : stops[0])!.focus()
     }
-    if (!(event.target as HTMLElement).dataset.day) return
+    const focused = (event.target as HTMLElement).dataset.day
+    if (!focused) return
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      // Not when the Enter that opened the calendar is still held down.
+      if (!event.repeat && canChoose(focused)) choose(focused)
+      return
+    }
     const weekday = weekdayOf(day)
     const to = {
       ArrowLeft: () => addDays(day, -1), ArrowRight: () => addDays(day, 1), ArrowUp: () => addDays(day, -7), ArrowDown: () => addDays(day, 7),
@@ -108,14 +116,18 @@ export function DatePicker({ id, value, onChange }: Props) {
                 {monthOf(day).map((week, n) => (
                   <tr key={n}>
                     {week.map((date, i) => (
-                      <td key={i} role="gridcell" aria-selected={date === value} className="p-0">
-                        <button
-                          type="button" data-day={date} tabIndex={date === day ? 0 : -1} aria-label={formatLongDay(date)} disabled={date < FIRST || date > LAST}
-                          aria-current={date === today ? 'date' : undefined} onClick={() => choose(date)}
-                          className={`flex size-9 items-center justify-center rounded-md pointer-coarse:size-10 ${dayLook(date, day, value, today)}`}
+                      // The cell takes the focus, not a button in it: on a button, screen readers such as NVDA keep the arrow keys.
+                      <td
+                        key={i} role="gridcell" data-day={date} tabIndex={date === day ? 0 : -1} aria-label={formatLongDay(date)}
+                        aria-selected={date === value} aria-current={date === today ? 'date' : undefined}
+                        aria-disabled={!canChoose(date) || undefined} onClick={() => canChoose(date) && choose(date)}
+                        className="group cursor-pointer p-0 outline-none select-none aria-disabled:cursor-default aria-disabled:opacity-45"
+                      >
+                        <span
+                          className={`flex size-9 items-center justify-center rounded-md outline-offset-1 outline-accent group-focus-visible:outline-2 pointer-coarse:size-10 ${dayLook(date, day, value, today)}`}
                         >
                           {Number(date.slice(8))}
-                        </button>
+                        </span>
                       </td>
                     ))}
                   </tr>

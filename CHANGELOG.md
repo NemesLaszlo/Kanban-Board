@@ -2,6 +2,14 @@
 
 There are no releases: what is on `main` is online. This file lists what users notice.
 
+## 2026-12-26
+
+- After a change of a title, a click into the next field works at once. Before, the field did not get the focus, and what
+  was typed next was lost.
+- On a phone, a slow tap opens a card too. Before, only very short taps did.
+- The arrow keys work in the calendar with a screen reader such as NVDA.
+- A slow tap on a button no longer selects its text on an iPhone.
+
 ## 2026-12-25
 
 The app was written again from scratch. The boards of the old version are not carried over.
